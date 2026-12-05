@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ================================================================
- りかクエスト  index.html  v7.0（勇者編・段階1）
+ りかクエスト  index.html  v7.1（勇者編・段階2：拠点と夜）
  このファイル1つでゲームがすべて動く（ほかに使うのは icon.png だけ）。
  GitHub Pages で公開する。更新は、このファイルを同じ名前で上げ直す。
 
@@ -615,6 +615,93 @@ body.inbattle .toast{bottom:auto;top:58px}
 .hud .coins{gap:4px}
 .hud .chip{padding:4px 7px;font-size:12.5px}
 .badge-lv .xpw{min-width:64px}
+
+/* ================= 段階2：ゲームの1日・拠点・夜 ================= */
+#bgScene{opacity:1}
+.fauna{display:none}
+.dayclock{display:flex;align-items:center;gap:10px;background:#ffffffee;border:3px solid #bfe3ff;border-radius:18px;padding:9px 12px;margin:10px 0 6px;box-shadow:var(--shadow)}
+.dayclock.asa{border-color:#bfe6ff}.dayclock.hiru{border-color:#8fcaff}.dayclock.yu{border-color:#ffc28a;background:#fff8ef}
+.dayclock.night{border-color:#7c6cff;background:#f1efff}
+.dayclock .dci{font-size:30px;line-height:1}
+.dayclock .dcb{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dayclock .dcb b{font-size:15px}
+.dayclock .dcb small{font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.4}
+.dcbar{height:7px;background:#e8eef3;border-radius:5px;overflow:hidden;margin-top:3px}
+.dcbar i{display:block;height:100%;background:linear-gradient(90deg,#7fd0ff,#ffb35c,#ff7a5c)}
+.dcgo{border:0;background:var(--purple);color:#fff;font-weight:900;font-family:var(--font);border-radius:14px;padding:10px 14px;box-shadow:0 4px 0 #5a3fe0;font-size:14px;white-space:nowrap}
+.pilenote{font-size:12px;font-weight:700;color:var(--ink);background:#ffffffcc;border-radius:12px;padding:6px 10px;margin:0 0 6px}
+.stage.nightlock{opacity:.6;filter:grayscale(.4)}
+.rsnight{background:linear-gradient(135deg,#1d2c58,#4a3f9a);color:#fff;border-radius:18px;padding:12px;margin:10px 0;font-size:13px;line-height:1.6;text-align:left}
+.rsnight b{font-size:16px;color:#ffe27a}
+.rsnight small{color:#d9d4ff}
+/* 夜の見た目：空が紺色のときは、カードの外の文字を明るく */
+body.t-yoru .title-h h1,body.t-yoru .title-h span,body.t-yoru .tlogo{color:#fff}
+body.t-yoru .tlogo .em{color:#ffb35c}
+body.t-yoru .hint,body.t-yoru .bhelp{color:#dfe4ff}
+body.t-yoru .tsub{color:#d6ccff}
+body.nightbattle .enemy .ename{background:#2b2560;color:#fff}
+
+/* ---- 拠点 ---- */
+.basehead{background:#ffffffee;border-radius:22px;padding:12px 14px;margin:12px 0 8px;box-shadow:var(--shadow)}
+.basehead h2{margin:0 0 4px;font-size:22px}
+.basehead h2 small{font-size:12px;color:var(--sub)}
+.basehead .dayclock{margin:6px 0;box-shadow:none}
+.basedef{font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.7}
+.basedef b{color:var(--orange)}
+.basemodes{display:flex;gap:6px;margin:8px 0}
+.basemodes button{flex:1;border:2px solid var(--line);background:#fff;border-radius:14px;padding:9px;font-weight:900;font-family:var(--font);color:var(--ink);font-size:14px}
+.basemodes button.act{background:var(--grass);border-color:var(--grass);color:#fff;box-shadow:0 3px 0 var(--grassd)}
+.basescroll{overflow-x:auto;margin:0 -14px;padding:4px 14px 8px}
+.basewrap{position:relative;margin:0 auto;border-radius:12px;box-shadow:0 0 0 4px #8a6a3f,0 6px 14px #0003;background:#8fd17a}
+.basegrid{display:grid;position:absolute;left:0;top:0;border-radius:12px;overflow:hidden;
+  background:repeating-linear-gradient(45deg,#8fd17a 0 6px,#86ca71 6px 12px)}
+.bcell{position:relative;line-height:0}
+.bcell svg{display:block}
+.basewrap.build .bcell{box-shadow:inset 0 0 0 1px #ffffff66;cursor:pointer}
+.basewrap.build .bcell:active{background:#ffffff55}
+.basewrap.night .basegrid{filter:brightness(.55) saturate(.8)}
+.basewrap.night .bcell svg[data-glow]{filter:none}
+.baselayer{position:absolute;inset:0;pointer-events:none}
+.bpart{position:absolute;transition:left 1.2s linear, top 1.2s linear;pointer-events:auto;cursor:pointer;line-height:0;filter:drop-shadow(0 3px 3px #0004)}
+.bpart svg{display:block}
+.bpart.flip svg{transform:scaleX(-1)}
+.bpart.swim:after{content:'';position:absolute;left:15%;right:15%;bottom:14%;height:18%;border-radius:50%;background:#7cc8f2aa}
+.bpart.sleep svg{transform:rotate(-12deg);filter:brightness(.85)}
+.bpart .zz{position:absolute;right:-4px;top:-6px;font-size:14px;animation:zz 2s infinite}
+@keyframes zz{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-6px);opacity:1}}
+.bpart.munch svg{animation:munch .5s}
+.basewrap.build .bpart{pointer-events:none;opacity:.45}
+.basepop{position:absolute;z-index:30;width:200px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 10px 10px;box-shadow:0 6px 14px #0003;transform:translateY(-100%);display:none}
+.basepop.on{display:block}
+.basepop.below{transform:none}
+.basepop .bpx{position:absolute;right:4px;top:2px;border:0;background:none;font-size:18px;color:var(--sub);font-family:var(--font)}
+.basepop .bpn{font-weight:900;font-size:14px}
+.basepop .bpn small{font-size:10.5px;color:var(--sub);margin-left:6px}
+.basepop .bpsay{font-size:12.5px;line-height:1.5;margin:4px 0 6px;min-height:18px}
+.basepop .bpbtn{display:flex;gap:6px}
+.basepop .bpbtn button{flex:1;border:0;border-radius:12px;padding:8px 4px;font-weight:900;font-family:var(--font);background:var(--orange);color:#fff;font-size:12.5px;box-shadow:0 3px 0 #d8561a}
+.basepop .bpbtn button.fav{background:#ff5d8f;box-shadow:0 3px 0 #d63c6c}
+.basepop .bpbtn button:disabled{opacity:.45}
+.palette{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:10px;margin:8px 0}
+.palt{font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.palrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px}
+.palb{border:2px solid var(--line);background:#f8fbf6;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;font-family:var(--font);color:var(--ink);position:relative}
+.palb small{font-size:9.5px;color:var(--sub);font-weight:700}
+.palb b{font-size:13px}
+.palb i{font-style:normal;font-size:8.5px;color:var(--grassd);font-weight:700}
+.palb.sel{border-color:var(--orange);background:#fff1e6;box-shadow:0 3px 0 #ffd2b3}
+.palb.zero{opacity:.4}
+.foes{background:linear-gradient(135deg,#1d2c58,#3b3380);border-radius:18px;padding:10px;margin:8px 0;text-align:center}
+.foerow{display:flex;justify-content:center;gap:2px;flex-wrap:wrap;animation:foebob 1.6s infinite}
+@keyframes foebob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.foes .gobtn{margin-top:8px}
+.nav button{font-size:11px}
+
+.baseglow{position:absolute;inset:0;pointer-events:none}
+.baseglow i{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffe27acc 0,#ffe27a55 40%,#ffe27a00 70%);animation:glowp 2.4s infinite}
+.baseglow i.yoru{background:radial-gradient(circle,#b9a8ffcc 0,#a99cff55 45%,#a99cff00 70%)}
+@keyframes glowp{0%,100%{opacity:.85}50%{opacity:1}}
+.basegrid,.bcell,.palb,.bpart{touch-action:manipulation}
 </style>
 </head>
 <body class="intitle">
@@ -655,8 +742,28 @@ body.inbattle .toast{bottom:auto;top:58px}
     <p>地方の敵が 理科の問題を 出してくる！ あいぼうを 答えのカードへ スワイプして たおそう。ボスを「ふつう」で たおすと、のろわれた精霊が なかまに なるよ。</p>
     <div class="mapsub" id="mapSub"></div>
   </div>
+  <div id="mapClock"></div>
   <div class="mis" id="misPanel"></div>
   <div class="path" id="pathList"></div>
+</section>
+
+<!-- ========== 拠点 ========== -->
+<section id="scrBase" class="screen">
+  <div class="basehead">
+    <h2 class="pop">🏡 拠点 <small id="baseSize"></small></h2>
+    <div id="baseClock"></div>
+    <div class="basedef" id="baseDef"></div>
+  </div>
+  <div class="foes" id="baseFoes" style="display:none"></div>
+  <div class="basemodes"><button id="bmView" class="act" onclick="setBaseMode('view')">👀 見る</button><button id="bmBuild" onclick="setBaseMode('build')">🔨 つくる</button></div>
+  <div class="basescroll"><div class="basewrap" id="baseWrap">
+    <div class="basegrid" id="baseGrid"></div>
+    <div class="baseglow" id="baseGlow"></div>
+    <div class="baselayer" id="baseLayer"></div>
+    <div class="basepop" id="basePop"></div>
+  </div></div>
+  <div class="palette" id="basePal" style="display:none"></div>
+  <div class="hint" id="baseHint"></div>
 </section>
 
 <!-- ========== 章の入口 ========== -->
@@ -726,7 +833,7 @@ body.inbattle .toast{bottom:auto;top:58px}
   <div class="rhead">
     <h2 class="pop">ごほうびや</h2>
     <div class="medbig">🎖 <span id="medalBig">0</span>まい</div>
-    <small>メダルは ミッション制覇・★3・進化・精霊が なかまになる などで もらえるよ</small>
+    <small>メダルは ミッション制覇・★3・進化・精霊が なかまになる・夜を5回 守る などで もらえるよ</small>
   </div>
   <div id="rewardList"></div>
   <div class="rsec">🎫 もっているチケット</div>
@@ -743,7 +850,7 @@ body.inbattle .toast{bottom:auto;top:58px}
   </div>
   <div class="setcard">
     <h3>📤 ひきつぎコードを つくる</h3>
-    <p>今の進行（レベル・★・カード・あいぼう・ご飯・ブロック・メダル）をコードにします。メモアプリなどに貼って保存してね。</p>
+    <p>今の進行（レベル・★・カード・あいぼう・ご飯・ブロック・拠点・メダル）をコードにします。メモアプリなどに貼って保存してね。</p>
     <textarea id="expCode" readonly placeholder="ボタンをおすと ここにコードが出るよ" onclick="this.select()"></textarea>
     <div class="setrow">
       <button class="sb-main" onclick="makeCode()">コードを つくる</button>
@@ -771,6 +878,11 @@ body.inbattle .toast{bottom:auto;top:58px}
     </div>
     <div class="setrow"><button class="sb-warn" onclick="ensureParent(parentRestore)">この内容で 復元する</button></div>
     <div class="parentnote">復元すると、クリアした章のカードもずかんに入り、経験値もめやすで計算しなおします。</div>
+  </div>
+  <div class="setcard">
+    <h3>🗑 おうちの人メニュー：データを消して 最初から</h3>
+    <p>この端末の 進み具合（相棒・ブロック・拠点・メダル・ごほうびの設定）を ぜんぶ消して、たまごから はじめ直します。<b>もとに もどせません。</b>念のため、先に ひきつぎコードを 作っておいてください。</p>
+    <div class="setrow"><button class="sb-warn" onclick="ensureParent(eraseAll)">データを 消して 最初から</button></div>
   </div>
   <div class="setcard">
     <h3>🔊 サウンド</h3>
@@ -815,6 +927,7 @@ body.inbattle .toast{bottom:auto;top:58px}
 <!-- NAV -->
 <div class="nav">
   <button id="navMap" class="act" onclick="goMap()"><span class="ni">🗺️</span>マップ</button>
+  <button id="navBase" onclick="goBase()"><span class="ni">🏡</span>拠点</button>
   <button id="navPet" onclick="goPet()"><span class="ni">🐾</span>あいぼう</button>
   <button id="navZukan" onclick="goZukan()"><span class="ni">📖</span>ずかん</button>
   <button id="navReward" onclick="goReward()"><span class="ni">🎁</span>ごほうび</button>
@@ -1897,9 +2010,11 @@ function newS(){ return {
   cards:{}, star3:{}, medals:0,
   rewards:[{n:'おかし券',c:10,i:'🍪'},{n:'ゲーム30分券',c:20,i:'🎮'},{n:'おでかけ券',c:30,i:'🚗'}],
   tickets:[], pin:'', snd:true,
-  missions:{date:'',ids:null,prog:{},claimed:false},
+  missions:{day:0,ids:null,prog:{},claimed:false},
   owned:{}, bestComboEver:0, mode:'n',
-  lastBackup:0, xpAtBackup:0, from:'', welcome:null
+  lastBackup:0, xpAtBackup:0, from:'', welcome:null,
+  /* 段階2：ゲームの1日・夜・拠点 */
+  day:1, dayQ:0, night:null, nights:0, base:{cells:{}}
 }; }
 let S=newS();
 
@@ -1960,8 +2075,26 @@ function fixS(){
   S.tickets=S.tickets.filter(t=>t&&typeof t==='object');
   if(typeof S.pin!=='string') S.pin='';
   S.snd = S.snd!==false;
-  S.missions=obj(S.missions); if(typeof S.missions.date!=='string') S.missions.date=''; S.missions.prog=obj(S.missions.prog);
+  S.missions=obj(S.missions); S.missions.day=Math.floor(num(S.missions.day,0)); S.missions.prog=obj(S.missions.prog);
+  delete S.missions.date;
   if(!Array.isArray(S.missions.ids)) S.missions.ids=null; S.missions.claimed=!!S.missions.claimed;
+  /* ゲームの1日と夜 */
+  S.day=Math.max(1,Math.floor(num(S.day,1))); S.dayQ=Math.floor(num(S.dayQ,0)); S.nights=Math.floor(num(S.nights,0));
+  if(S.night!==null){
+    const n=obj(S.night);
+    const qs=Array.isArray(n.qs)? n.qs.filter(k=>typeof k==='string' && QMAP[k]) : [];
+    if(!qs.length) S.night=null;
+    else S.night={qs:qs, total:Math.max(qs.length,Math.floor(num(n.total,qs.length))), done:Math.floor(num(n.done,0)), food:Math.floor(num(n.food,0)), day:Math.floor(num(n.day,S.day))};
+  }
+  /* 拠点：マスの外にあるブロックや、知らないブロックは、持ち物にもどす */
+  S.base=obj(S.base); const cells=obj(S.base.cells); S.base={cells:{}};
+  const bs=(typeof baseSize==='function')? baseSize() : {w:8,h:6};
+  for(const key of Object.keys(cells)){
+    const m=/^(\d+),(\d+)$/.exec(key), k=cells[key];
+    if(!BLOCKS[k]) continue;
+    if(m && +m[1]<bs.w && +m[2]<bs.h) S.base.cells[(+m[1])+','+(+m[2])]=k;
+    else S.blocks[k]=(S.blocks[k]||0)+1;
+  }
   if(!MODES[S.mode]) S.mode='n';
   if(typeof S.from!=='string') S.from='';
   if(S.welcome!==null && typeof S.welcome!=='object') S.welcome=null;
@@ -2139,121 +2272,6 @@ function burst(n,el){
 function toast(msg){ const t=document.getElementById('toast'); t.innerHTML=msg; t.classList.add('on');
   setTimeout(()=>t.classList.remove('on'),1800); }
 
-function buildScene(){
-  document.getElementById('bgScene').innerHTML = `
-<svg viewBox="0 0 120 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a6e1ff"/><stop offset=".6" stop-color="#cdeeff"/>
-      <stop offset="1" stop-color="#e9f8ee"/>
-    </linearGradient>
-    <linearGradient id="hillF" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7ccf6a"/><stop offset="1" stop-color="#4faf52"/>
-    </linearGradient>
-    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffd23d"/>
-    </radialGradient>
-  </defs>
-  <rect width="120" height="210" fill="url(#sky)"/>
-  <!-- sun -->
-  <circle cx="99" cy="27" r="22" fill="#ffe27a" opacity=".35"/>
-  <circle cx="99" cy="27" r="13" fill="url(#sun)"/>
-  <!-- clouds -->
-  <g fill="#ffffff" opacity=".92">
-    <g><ellipse cx="26" cy="30" rx="13" ry="7"/><ellipse cx="36" cy="27" rx="10" ry="7"/><ellipse cx="16" cy="33" rx="9" ry="6"/></g>
-    <g opacity=".85"><ellipse cx="70" cy="50" rx="11" ry="6"/><ellipse cx="78" cy="47" rx="8" ry="6"/><ellipse cx="62" cy="52" rx="7" ry="5"/></g>
-  </g>
-  <!-- distant mountains -->
-  <path d="M0 96 L26 70 L46 92 L70 64 L96 94 L120 78 L120 130 L0 130 Z" fill="#bfe0c4"/>
-  <path d="M0 104 L34 84 L58 104 L86 80 L120 106 L120 150 L0 150 Z" fill="#a6d6a9"/>
-  <!-- back hill -->
-  <path d="M0 120 Q34 100 66 116 Q96 130 120 112 L120 210 L0 210 Z" fill="#86c97a"/>
-  <!-- front hill -->
-  <path d="M0 146 Q40 124 78 140 Q104 151 120 138 L120 210 L0 210 Z" fill="url(#hillF)"/>
-  <!-- trees on hill -->
-  <g>
-    <g transform="translate(20,128)"><rect x="-2" y="0" width="4" height="12" rx="1.5" fill="#7a4f2a"/>
-      <circle cx="0" cy="-4" r="9" fill="#3f9d4e"/><circle cx="-6" cy="0" r="6.5" fill="#46a956"/><circle cx="6" cy="0" r="6.5" fill="#359045"/></g>
-    <g transform="translate(98,134)"><rect x="-2" y="0" width="4" height="11" rx="1.5" fill="#7a4f2a"/>
-      <circle cx="0" cy="-3" r="8" fill="#3f9d4e"/><circle cx="-5" cy="1" r="6" fill="#46a956"/><circle cx="5" cy="1" r="6" fill="#359045"/></g>
-    <g transform="translate(55,150)"><rect x="-2.5" y="0" width="5" height="15" rx="2" fill="#6e4524"/>
-      <circle cx="0" cy="-5" r="12" fill="#3f9d4e"/><circle cx="-8" cy="1" r="8" fill="#46a956"/><circle cx="8" cy="1" r="8" fill="#2f8a41"/></g>
-  </g>
-  <!-- foreground grass band -->
-  <rect x="0" y="184" width="120" height="26" fill="#54b257"/>
-  <g fill="#3f9d4e">
-    ${Array.from({length:13}).map((_,i)=>{const x=4+i*9.3;return `<path d="M${x} 188 q1.5 -7 3 0 q1.5 -8 3 0 q1.5 -7 3 0 Z"/>`;}).join('')}
-  </g>
-  <!-- little flowers -->
-  <g>
-    <g transform="translate(30,190)"><circle r="2" fill="#ffd23d"/><circle cx="-3" r="1.6" fill="#ff7bb0"/><circle cx="3" r="1.6" fill="#ff7bb0"/><circle cy="-3" r="1.6" fill="#ff7bb0"/><circle cy="3" r="1.6" fill="#ff7bb0"/></g>
-    <g transform="translate(88,193)"><circle r="2" fill="#ffd23d"/><circle cx="-3" r="1.6" fill="#fff"/><circle cx="3" r="1.6" fill="#fff"/><circle cy="-3" r="1.6" fill="#fff"/><circle cy="3" r="1.6" fill="#fff"/></g>
-  </g>
-</svg>`;
-}
-const MISSION_POOL=[
-  {id:'c10', t:'10もん せい解する', type:'correct', target:10, icon:'✏️'},
-  {id:'c20', t:'20もん せい解する', type:'correct', target:20, icon:'📚'},
-  {id:'combo5', t:'コンボ5を 出す', type:'combo', target:5, icon:'🔥'},
-  {id:'combo8', t:'コンボ8を 出す', type:'combo', target:8, icon:'🌋'},
-  {id:'clear2', t:'ステージを 2つ あそぶ', type:'clear', target:2, icon:'🗺️'},
-  {id:'star3', t:'ステージを ★3にする', type:'star3', target:1, icon:'⭐'},
-  {id:'perfect', t:'まちがい0で クリアする', type:'perfect', target:1, icon:'🏅'}
-];
-function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-function seedPick(seed,n,k){ // deterministic pick k of n
-  let x=0; for(const c of seed) x=(x*31+c.charCodeAt(0))>>>0;
-  const idx=[...Array(n).keys()];
-  for(let i=idx.length-1;i>0;i--){ x=(x*1103515245+12345)>>>0; const j=x%(i+1); [idx[i],idx[j]]=[idx[j],idx[i]]; }
-  return idx.slice(0,k);
-}
-function ensureMissions(){
-  const t=todayStr();
-  if(S.missions.date!==t){
-    const pick=seedPick(t,MISSION_POOL.length,3).map(i=>MISSION_POOL[i].id);
-    S.missions={date:t, ids:pick, prog:{}, claimed:false}; save();
-  }
-  if(!S.missions.ids){ // migration
-    const pick=seedPick(t,MISSION_POOL.length,3).map(i=>MISSION_POOL[i].id);
-    S.missions.ids=pick;
-  }
-}
-function misDef(id){ return MISSION_POOL.find(m=>m.id===id); }
-function misProg(type,add){
-  ensureMissions();
-  S.missions.ids.forEach(id=>{ const d=misDef(id);
-    if(d.type===type){ S.missions.prog[id]=Math.min(d.target,(S.missions.prog[id]||0)+add); } });
-  save();
-}
-function misBest(type,val){
-  ensureMissions();
-  S.missions.ids.forEach(id=>{ const d=misDef(id);
-    if(d.type===type){ S.missions.prog[id]=Math.min(d.target,Math.max(S.missions.prog[id]||0,val)); } });
-  save();
-}
-function missionsAllDone(){
-  return S.missions.ids && S.missions.ids.every(id=>(S.missions.prog[id]||0)>=misDef(id).target);
-}
-function checkMissions(){
-  ensureMissions();
-  if(!S.missions.claimed && missionsAllDone()){
-    S.missions.claimed=true;
-    S.medals=(S.medals||0)+2; S.food.gohan=(S.food.gohan||0)+5; save(); refreshHud();
-    setTimeout(()=>{ toast('🎯 きょうのミッション ぜんぶ達成！　🎖+2　🍚+5'); confettiRain(20); },1400);
-  }
-}
-function renderMissions(){
-  ensureMissions();
-  const box=document.getElementById('misPanel');
-  let html='<h3>🎯 きょうのミッション <span class="dt">'+S.missions.date+'</span></h3>';
-  S.missions.ids.forEach(id=>{ const d=misDef(id); const p=S.missions.prog[id]||0; const done=p>=d.target;
-    html+='<div class="mrow'+(done?' done':'')+'"><div class="mi">'+(done?'✓':d.icon)+'</div>'+
-      '<div class="mt">'+d.t+'</div><div class="mp">'+p+'/'+d.target+'</div></div>'; });
-  if(S.missions.claimed) html+='<div class="misdone">🎉 ぜんぶ達成！　🎖メダル2まい ＆ 🍚ご飯5こ ゲットずみ</div>';
-  else if(missionsAllDone()) html+='<div class="misdone">達成！ ステージをおえると うけとれるよ</div>';
-  box.innerHTML=html;
-}
-
 let confirmIdx=-1, confirmTimer=null, editIdx=-1;
 function renderReward(){
   document.getElementById('medalBig').textContent=S.medals||0;
@@ -2343,12 +2361,354 @@ function pinSubmit(){
   }
 }
 
+/* ================= ゲームの1日（段階2） =================
+   リアルの時計は使わない。ステージで答えた数（S.dayQ）で進む。
+   朝＝1〜6問目、昼＝7〜9問目、夕方＝10〜12問目（ひなたんがいれば14問目まで）。
+   12問（ひなたんがいれば14問）に達したステージが終わると夜。夜の敵を全部たおすと次の日の朝。 */
+const DAY_Q=12;
+const PHASES={
+  asa:{name:'朝',icon:'🌅'}, hiru:{name:'昼',icon:'☀️'}, yu:{name:'夕方',icon:'🌇'}, yoru:{name:'夜',icon:'🌙'}
+};
+function nightThreshold(party){ return DAY_Q + partySkills(party||S.party).night; }
+function phaseOf(){
+  if(S.night) return 'yoru';
+  const q=S.dayQ||0, T=nightThreshold();
+  if(q<6) return 'asa';
+  if(q<T-3) return 'hiru';
+  return 'yu';
+}
+function qToNight(){ return Math.max(0, nightThreshold()-(S.dayQ||0)); }
+
+/* ---- 夜の敵 ----
+   来る数：3体＋クリアした章3つごとに1体（最大6体）。
+   拠点の守り（ランプ3個で−1、さく6個で−1）と、連れている相棒の夜のとくぎで減る。少なくても2体。 */
+function nightEnemyCount(party){
+  const base=Math.min(6, 3+Math.floor(clearedCount()/3));
+  return Math.max(2, base - baseDefense() - partySkills(party||S.party).nightfoe);
+}
+function playedChapterIds(){
+  const set=new Set();
+  playableChapters().forEach(c=>{ if(chCleared(c.id) || solvedIn(c.id)>0) set.add(c.id); });
+  Object.keys(S.wrong||{}).forEach(k=>{ if(QMAP[k]) set.add(QMAP[k]._ch); });
+  if(!set.size && playableChapters().length) set.add(playableChapters()[0].id);
+  return [...set];
+}
+/* 出る問題：ふっかつの山（まちがえた回数の多い順）から先に。足りなければ、遊んだことのある章から */
+function pickNightQuestions(n, exclude){
+  exclude=new Set(exclude||[]);
+  const pile=shuffle(Object.keys(S.wrong||{}).filter(k=>QMAP[k] && !exclude.has(k))).sort((a,b)=>(S.wrong[b]||0)-(S.wrong[a]||0));
+  const out=pile.slice(0,n);
+  if(out.length<n){
+    const pool=[]; playedChapterIds().forEach(id=>{ chById(id).qs.forEach(q=>{ if(!exclude.has(q.id) && !out.includes(q.id)) pool.push(q.id); }); });
+    shuffle(pool).slice(0,n-out.length).forEach(k=>out.push(k));
+  }
+  return out;
+}
+/* ステージが終わったとき（やめたときも）に呼ぶ。夜になったら true */
+function maybeStartNight(){
+  if(S.night) return false;
+  if((S.dayQ||0) < nightThreshold()) return false;
+  const qs=pickNightQuestions(nightEnemyCount());
+  if(!qs.length) return false;
+  S.night={qs:qs, total:qs.length, done:0, food:0, day:S.day};
+  save(); playNightFall();
+  return true;
+}
+/* 夜の敵を全部たおしたとき */
+function endNight(){
+  const n=S.night||{total:0,food:0};
+  S.nights=(S.nights||0)+1;
+  let medal=false;
+  if(S.nights%5===0){ S.medals+=1; medal=true; }
+  S.night=null; S.day=(S.day||1)+1; S.dayQ=0;
+  ensureMissions();
+  save(); playMorning();
+  return {total:n.total, food:n.food, medal:medal, nights:S.nights, day:S.day};
+}
+
+/* ---- 空（自然の背景のかわり） ---- */
+const SKY={
+  asa:{g:['#9fe0ff','#d6f2ff','#fff1dc'], m:['#cde8d2','#b4dcb6'], h:['#9fd38f','#7cc66d','#5fae55'], sun:[26,62,'#ffe9a8','#ffcf5a']},
+  hiru:{g:['#58b4ff','#a9dcff','#e8f7ff'], m:['#bfe0c4','#a6d6a9'], h:['#86c97a','#7ccf6a','#4faf52'], sun:[96,26,'#fff6c8','#ffd23d']},
+  yu:{g:['#ff9255','#ffc184','#ffe7c2'], m:['#e2b98f','#d6a77c'], h:['#b9a35a','#a8964f','#8a7d3f'], sun:[100,84,'#ffe0a0','#ff8a3a']},
+  yoru:{g:['#0c1736','#1d2c58','#34466f'], m:['#2c3d5c','#26364f'], h:['#2f4a3c','#2a4436','#213a2d'], sun:null}
+};
+let _skyPhase=null;
+function updateScene(){
+  const ph=phaseOf();
+  document.body.classList.remove('t-asa','t-hiru','t-yu','t-yoru');
+  document.body.classList.add('t-'+ph);
+  const bg=document.getElementById('bgScene'); bg.classList.add('on');
+  if(_skyPhase===ph) return;
+  _skyPhase=ph;
+  const k=SKY[ph];
+  let s='<svg viewBox="0 0 120 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>'+
+    '<linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+k.g[0]+'"/><stop offset=".6" stop-color="'+k.g[1]+'"/><stop offset="1" stop-color="'+k.g[2]+'"/></linearGradient></defs>'+
+    '<rect width="120" height="210" fill="url(#skyG)"/>';
+  if(k.sun){ s+='<circle cx="'+k.sun[0]+'" cy="'+k.sun[1]+'" r="22" fill="'+k.sun[2]+'" opacity=".4"/><circle cx="'+k.sun[0]+'" cy="'+k.sun[1]+'" r="13" fill="'+k.sun[3]+'"/>';
+    s+='<g fill="#ffffff" opacity="'+(ph==='yu'?'.55':'.9')+'"><ellipse cx="26" cy="30" rx="13" ry="7"/><ellipse cx="36" cy="27" rx="10" ry="7"/><ellipse cx="16" cy="33" rx="9" ry="6"/><ellipse cx="70" cy="50" rx="11" ry="6"/><ellipse cx="78" cy="47" rx="8" ry="6"/></g>';
+  } else {
+    for(let i=0;i<34;i++){ const x=(i*37)%118+1, y=(i*53)%96+3, r=(i%5===0)?0.9:0.5; s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" opacity="'+(0.5+(i%3)*0.2)+'"/>'; }
+    s+='<circle cx="92" cy="30" r="11" fill="#fff6d0"/><circle cx="97" cy="27" r="10" fill="'+k.g[0]+'"/>';
+  }
+  s+='<path d="M0 96 L26 70 L46 92 L70 64 L96 94 L120 78 L120 130 L0 130 Z" fill="'+k.m[0]+'"/>'+
+     '<path d="M0 104 L34 84 L58 104 L86 80 L120 106 L120 150 L0 150 Z" fill="'+k.m[1]+'"/>'+
+     '<path d="M0 120 Q34 100 66 116 Q96 130 120 112 L120 210 L0 210 Z" fill="'+k.h[0]+'"/>'+
+     '<path d="M0 146 Q40 124 78 140 Q104 151 120 138 L120 210 L0 210 Z" fill="'+k.h[1]+'"/>'+
+     '<path d="M0 176 Q50 160 120 172 L120 210 L0 210 Z" fill="'+k.h[2]+'"/>';
+  if(ph==='yoru') s+='<g fill="#ffe27a"><circle cx="20" cy="150" r="1"/><circle cx="64" cy="166" r="1"/><circle cx="102" cy="156" r="1"/></g>';
+  s+='</svg>';
+  bg.innerHTML=s;
+}
+function buildScene(){ _skyPhase=null; updateScene(); }
+/* マップと拠点の上に出す「いまの時間」 */
+function dayClockHTML(){
+  const ph=phaseOf(), P=PHASES[ph];
+  if(S.night){
+    const left=S.night.qs.length;
+    return '<div class="dayclock night"><div class="dci">🌙</div><div class="dcb"><b>'+S.day+'日目の 夜</b><small>夜の敵が 拠点に きている！ のこり '+left+'体</small></div><button class="dcgo" onclick="startNightBattle()">たたかう</button></div>';
+  }
+  const n=qToNight();
+  return '<div class="dayclock '+ph+'"><div class="dci">'+P.icon+'</div><div class="dcb"><b>'+S.day+'日目の '+P.name+'</b><small>'+
+    (n>0? '夜まで あと '+n+'問（ステージで 答えると すすむ）' : 'このステージが おわると 夜！')+'</small>'+
+    '<div class="dcbar"><i style="width:'+Math.min(100,Math.round((S.dayQ||0)/nightThreshold()*100))+'%"></i></div></div></div>';
+}
+
+/* ---- ミッション（ゲームの1日ごとに3つ。リアルの日付は使わない） ---- */
+const MISSION_POOL=[
+  {id:'c6', t:'6もん せい解する', type:'correct', target:6, icon:'✏️', g:0},
+  {id:'c10', t:'10もん せい解する', type:'correct', target:10, icon:'📚', g:0},
+  {id:'combo4', t:'4れんぞく せい解する', type:'combo', target:4, icon:'🔥', g:1},
+  {id:'combo6', t:'6れんぞく せい解する', type:'combo', target:6, icon:'🌋', g:1},
+  {id:'clear1', t:'ステージを 1つ クリアする', type:'clear', target:1, icon:'🗺️', g:1},
+  {id:'star3', t:'ステージを ★3にする', type:'star3', target:1, icon:'⭐', g:1},
+  {id:'perfect', t:'まちがい0で クリアする', type:'perfect', target:1, icon:'🏅', g:1},
+  {id:'feed3', t:'あいぼうに ご飯を 3回 あげる', type:'feed', target:3, icon:'🍚', g:2},
+  {id:'build5', t:'拠点に ブロックを 5こ おく', type:'build', target:5, icon:'🧱', g:2},
+  {id:'build10', t:'拠点に ブロックを 10こ おく', type:'build', target:10, icon:'🏗️', g:2}
+];
+function misDef(id){ return MISSION_POOL.find(m=>m.id===id); }
+/* 3つのなかま（せい解の数／ステージ／拠点とご飯）から1つずつ。日ごとに決まる */
+function pickMissions(day){
+  let x=(day*2654435761)>>>0; const out=[];
+  [0,1,2].forEach(g=>{ const c=MISSION_POOL.filter(m=>m.g===g); x=(x*1103515245+12345)>>>0; out.push(c[x%c.length].id); });
+  return out;
+}
+function ensureMissions(){
+  const m=S.missions;
+  const bad=!Array.isArray(m.ids) || m.ids.length!==3 || m.ids.some(id=>!misDef(id));
+  if(m.day!==S.day || bad){ S.missions={day:S.day, ids:pickMissions(S.day), prog:{}, claimed:false}; }
+}
+function misProg(type,add){
+  ensureMissions();
+  S.missions.ids.forEach(id=>{ const d=misDef(id); if(d.type===type) S.missions.prog[id]=Math.min(d.target,(S.missions.prog[id]||0)+add); });
+}
+function misBest(type,val){
+  ensureMissions();
+  S.missions.ids.forEach(id=>{ const d=misDef(id); if(d.type===type) S.missions.prog[id]=Math.min(d.target,Math.max(S.missions.prog[id]||0,val)); });
+}
+function missionsAllDone(){ return S.missions.ids && S.missions.ids.every(id=>(S.missions.prog[id]||0)>=misDef(id).target); }
+/* 3つ全部できたら：メダル1枚・ご飯5こ（ゲームの1日はリアルの1日より短いので、v7.0の2枚から1枚にした） */
+function checkMissions(){
+  ensureMissions();
+  if(!S.missions.claimed && missionsAllDone()){
+    S.missions.claimed=true;
+    S.medals=(S.medals||0)+1; S.food.gohan=(S.food.gohan||0)+5; save(); refreshHud();
+    setTimeout(()=>{ toast('🎯 '+S.day+'日目の ミッション ぜんぶ達成！　🎖+1　🍚+5'); confettiRain(20); },1400);
+  }
+}
+function renderMissions(){
+  ensureMissions();
+  const box=document.getElementById('misPanel');
+  let html='<h3>🎯 '+S.day+'日目の ミッション <span class="dt">夜が明けると 入れかわる</span></h3>';
+  S.missions.ids.forEach(id=>{ const d=misDef(id); const p=S.missions.prog[id]||0; const done=p>=d.target;
+    html+='<div class="mrow'+(done?' done':'')+'"><div class="mi">'+(done?'✓':d.icon)+'</div><div class="mt">'+d.t+'</div><div class="mp">'+p+'/'+d.target+'</div></div>'; });
+  if(S.missions.claimed) html+='<div class="misdone">🎉 ぜんぶ達成！　🎖メダル1まい ＆ 🍚ご飯5こ ゲットずみ</div>';
+  else if(missionsAllDone()) html+='<div class="misdone">達成！ もうすぐ うけとれるよ</div>';
+  box.innerHTML=html;
+}
+
+/* ---- 夜と朝の音 ---- */
+function playNightFall(){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.currentTime; [523,440,349,262].forEach((f,i)=>tone(t+i*0.2,f,0.45,'sine',0.12)); }
+function playMorning(){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.currentTime; [392,523,659,784,1047].forEach((f,i)=>tone(t+i*0.11,f,0.3,'triangle',0.13)); }
+
+/* ================= 拠点（段階2） =================
+   真上から見た四角いマスの庭。最初は横8×縦6。章の「ふつう」を2つクリアするごとに、横と縦が交互に1マス広がる（最大12×10）。
+   つくるモード：下の一覧でブロックをえらび、マスをタップして置く。置いたブロックをタップすると持ち物にもどる。
+   見るモード：相棒が歩きまわる。タップすると話し、ご飯をあげられる。夜はベッドでねむる（足りないと地面で丸くなる）。
+   守り：ランプ3個で夜の敵−1、さく6個でもう−1（合わせて最大2体）。 */
+const BASE_MAX={w:12,h:10};
+const SOLID=new Set(['ki','ishi','tetsu','garasu','renga','yane','saku','lamp']);  /* 相棒が通れないブロック */
+function normalCleared(){ return playableChapters().filter(c=>{ const r=chRec(c.id); return r.n>0||r.a>0; }).length; }
+function baseSize(){ const e=Math.min(8,Math.floor(normalCleared()/2)); return {w:8+Math.ceil(e/2), h:6+Math.floor(e/2), e:e}; }
+function nextGrowAt(){ const e=baseSize().e; return e>=8? null : (e+1)*2; }
+function placedCount(k){ let n=0; for(const c in S.base.cells) if(S.base.cells[c]===k) n++; return n; }
+function baseDefense(){ let d=0; if(placedCount('lamp')>=3) d++; if(placedCount('saku')>=6) d++; return d; }
+function cellKey(x,y){ return x+','+y; }
+function walkable(x,y){ const {w,h}=baseSize(); if(x<0||y<0||x>=w||y>=h) return false; const k=S.base.cells[cellKey(x,y)]; return !k || !SOLID.has(k); }
+
+let baseMode='view', baseSel=null, _baseTimer=null, basePos={}, _baseCell=40, _popPid=null;
+function goBase(){
+  show('scrBase'); setNav('base'); navShow(true);
+  renderBase(); startBaseLife();
+}
+function setBaseMode(m){ baseMode=m; closeBasePop(); renderBase(); }
+function renderBase(){
+  const {w,h,e}=baseSize();
+  updateScene();
+  document.getElementById('baseSize').textContent=w+'×'+h+'マス';
+  document.getElementById('baseClock').innerHTML=dayClockHTML();
+  const lamps=placedCount('lamp'), sakus=placedCount('saku'), ng=nextGrowAt();
+  document.getElementById('baseDef').innerHTML=
+    '<div>🛡 守り：ランプ <b>'+Math.min(lamps,3)+'/3</b>・さく <b>'+Math.min(sakus,6)+'/6</b> → 夜の敵 −'+baseDefense()+'</div>'+
+    '<div>👾 '+(S.night? 'いま来ている敵：'+S.night.qs.length+'体' : 'つぎの夜に来る敵：'+nightEnemyCount()+'体')+'</div>'+
+    (ng? '<div>📐 「ふつう」をクリアした章が '+ng+'こに なると 拠点が広がる（いま '+normalCleared()+'こ）</div>' : '<div>📐 拠点は いちばん大きい 12×10マス！</div>');
+  document.getElementById('bmView').classList.toggle('act',baseMode==='view');
+  document.getElementById('bmBuild').classList.toggle('act',baseMode==='build');
+  /* マス */
+  const wrapW=Math.min(document.querySelector('.wrap').clientWidth-28, 532);
+  const cell=Math.max(24,Math.floor(wrapW/w)); _baseCell=cell;
+  const g=document.getElementById('baseGrid');
+  g.style.gridTemplateColumns='repeat('+w+','+cell+'px)'; g.style.gridAutoRows=cell+'px';
+  g.style.width=(cell*w)+'px';
+  const bw=document.getElementById('baseWrap'); bw.style.width=(cell*w)+'px'; bw.style.height=(cell*h)+'px';
+  bw.classList.toggle('build',baseMode==='build'); bw.classList.toggle('night',!!S.night);
+  let html='';
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const k=S.base.cells[cellKey(x,y)];
+    html+='<div class="bcell'+(k?' on':'')+'" data-x="'+x+'" data-y="'+y+'" onclick="tapCell('+x+','+y+')">'+(k?blockSVG(k,cell):'')+'</div>';
+  }
+  g.innerHTML=html;
+  /* 夜はランプと夜の石が光る */
+  let glow='';
+  if(S.night){ for(const c in S.base.cells){ const k=S.base.cells[c]; if(k!=='lamp' && k!=='yoru') continue; const [x,y]=c.split(',').map(Number);
+    const r=k==='lamp'? cell*1.6 : cell*0.9;
+    glow+='<i class="'+k+'" style="left:'+Math.round(x*cell+cell/2-r/2)+'px;top:'+Math.round(y*cell+cell/2-r/2)+'px;width:'+Math.round(r)+'px;height:'+Math.round(r)+'px"></i>'; } }
+  document.getElementById('baseGlow').innerHTML=glow;
+  /* ブロックの一覧（つくるモード） */
+  const pal=document.getElementById('basePal');
+  if(baseMode==='build'){
+    if(!baseSel || !(S.blocks[baseSel]>0)) baseSel=BLOCK_ORDER.find(k=>(S.blocks[k]||0)>0)||null;
+    let p='<div class="palt">置くブロックを えらんでね（置いたブロックを タップすると しまえる）</div><div class="palrow">';
+    BLOCK_ORDER.forEach(k=>{ const n=S.blocks[k]||0, pl=placedCount(k);
+      p+='<button class="palb'+(baseSel===k?' sel':'')+(n?'':' zero')+'" onclick="selBlock(\''+k+'\')">'+blockSVG(k,30)+'<small>'+BLOCKS[k].name+'</small><b>'+n+'</b>'+(pl?'<i>置いた '+pl+'</i>':'')+'</button>'; });
+    p+='</div>';
+    pal.innerHTML=p; pal.style.display='';
+  } else { pal.innerHTML=''; pal.style.display='none'; }
+  document.getElementById('baseHint').innerHTML = baseMode==='build'
+    ? '草・土・砂・水は地面、木・石・てつ・レンガ・屋根は かべや家に。ランプは夜に光るよ。'
+    : (S.night? '夜は 相棒が ベッドで ねむるよ。夜の敵を たおすと 朝に なる。' : '相棒を タップすると 話せるよ。ご飯も ここで あげられる。');
+  renderBaseFoes();
+  placePartners(true);
+}
+function selBlock(k){ baseSel=k; renderBase(); }
+function tapCell(x,y){
+  if(baseMode!=='build') return;
+  const key=cellKey(x,y), cur=S.base.cells[key];
+  if(cur){ delete S.base.cells[key]; addBlock(cur,1); playPop(false); }
+  else {
+    if(!baseSel || !(S.blocks[baseSel]>0)){ toast('置くブロックを えらんでね（正解すると もらえるよ）'); return; }
+    S.blocks[baseSel]--; S.base.cells[key]=baseSel; misProg('build',1); playPop(true);
+    checkMissions();
+  }
+  save(); renderBase();
+}
+/* ---- 相棒が暮らす ---- */
+function partnersHere(){ return joinedList().map(p=>p.id); }
+function randomWalkable(){
+  const {w,h}=baseSize(); const opts=[];
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(walkable(x,y)) opts.push([x,y]);
+  return opts.length? opts[Math.floor(Math.random()*opts.length)] : [0,0];
+}
+function bedCells(){ const out=[]; for(const c in S.base.cells) if(S.base.cells[c]==='bed'){ const [x,y]=c.split(',').map(Number); out.push([x,y]); } return out.sort((a,b)=>a[1]-b[1]||a[0]-b[0]); }
+function placePartners(first){
+  const layer=document.getElementById('baseLayer'); if(!layer) return;
+  const cell=_baseCell, size=Math.round(cell*1.35);
+  const ids=partnersHere();
+  const night=!!S.night, beds=bedCells();
+  ids.forEach((pid,i)=>{
+    let pos=basePos[pid];
+    if(night){ pos = beds[i]? beds[i].slice() : (pos && walkable(pos[0],pos[1])? pos : randomWalkable()); }
+    else if(!pos || !walkable(pos[0],pos[1])) pos=randomWalkable();
+    basePos[pid]=pos;
+  });
+  let html='';
+  ids.forEach((pid,i)=>{
+    const [x,y]=basePos[pid], st=S.partners[pid]||{};
+    const sleep=night, onBed=night && !!beds[i];
+    html+='<div class="bpart'+(sleep?' sleep':'')+(onBed?' bed':'')+'" id="bp_'+pid+'" style="width:'+size+'px;height:'+size+'px;left:'+Math.round(x*cell+cell/2-size/2)+'px;top:'+Math.round(y*cell+cell/2-size*0.72)+'px" onclick="tapPartner(\''+pid+'\',event)">'+
+      partnerSVG(pid,pStage(pid),size,st.wear)+(sleep?'<span class="zz">💤</span>':'')+'</div>';
+  });
+  layer.innerHTML=html;
+  if(_popPid) renderBasePop(_popPid);
+}
+function wanderStep(){
+  if(!document.getElementById('scrBase').classList.contains('on')){ stopBaseLife(); return; }
+  if(S.night || baseMode==='build') return;
+  const ids=partnersHere(); if(!ids.length) return;
+  const cell=_baseCell, size=Math.round(cell*1.35);
+  const n=Math.min(ids.length, 1+Math.floor(Math.random()*3));
+  shuffle(ids).slice(0,n).forEach(pid=>{
+    if(pid===_popPid) return;
+    const p=basePos[pid]||randomWalkable();
+    const dirs=shuffle([[1,0],[-1,0],[0,1],[0,-1]]);
+    const d=dirs.find(([dx,dy])=>walkable(p[0]+dx,p[1]+dy));
+    if(!d) return;
+    const np=[p[0]+d[0],p[1]+d[1]]; basePos[pid]=np;
+    const el=document.getElementById('bp_'+pid); if(!el) return;
+    el.style.left=Math.round(np[0]*cell+cell/2-size/2)+'px'; el.style.top=Math.round(np[1]*cell+cell/2-size*0.72)+'px';
+    el.classList.toggle('flip', d[0]<0);
+    const k=S.base.cells[cellKey(np[0],np[1])];
+    el.classList.toggle('swim', k==='mizu');
+  });
+}
+function startBaseLife(){ stopBaseLife(); _baseTimer=setInterval(wanderStep,1600); }
+function stopBaseLife(){ if(_baseTimer){ clearInterval(_baseTimer); _baseTimer=null; } }
+/* ---- 相棒をタップ：話す・ご飯 ---- */
+function tapPartner(pid,ev){
+  if(ev) ev.stopPropagation();
+  if(baseMode==='build') return;
+  _popPid=pid; renderBasePop(pid);
+  const el=document.getElementById('bp_'+pid); if(el){ el.classList.remove('munch'); void el.offsetWidth; el.classList.add('munch'); }
+  const pop=document.getElementById('basePop');
+  pop.querySelector('.bpsay').textContent = S.night? 'むにゃむにゃ… ねむい…' : (timeGreetGame()+' '+pickLine('tap',pid));
+}
+function timeGreetGame(){ const ph=phaseOf(); return ph==='asa'?'おはよう！': ph==='yu'?'もうすぐ 夜だね。':'こんにちは！'; }
+function renderBasePop(pid){
+  const pop=document.getElementById('basePop'), P=partnerById(pid), st=S.partners[pid]; if(!P||!st){ closeBasePop(); return; }
+  const pos=basePos[pid]||[0,0], cell=_baseCell;
+  const favN=S.food.fav[P.fav.id]||0;
+  const keepSay = pop.dataset.pid===pid && pop.querySelector('.bpsay') ? pop.querySelector('.bpsay').textContent : '';
+  pop.dataset.pid=pid;
+  pop.innerHTML='<button class="bpx" onclick="closeBasePop()">×</button><div class="bpn">'+pName(pid)+'<small>'+PET_STAGES[pStage(pid)].name+'</small></div>'+
+    '<div class="bpsay">'+keepSay+'</div>'+
+    '<div class="bpbtn"><button onclick="feedPartner(\''+pid+'\',\'gohan\')" '+((S.food.gohan||0)<1?'disabled':'')+'>'+GOHAN.icon+' ご飯 '+(S.food.gohan||0)+'</button>'+
+    '<button class="fav" onclick="feedPartner(\''+pid+'\',\'fav\')" '+(favN<1?'disabled':'')+'>'+P.fav.icon+' 好物 '+favN+'</button></div>';
+  const W=parseInt(document.getElementById('baseWrap').style.width,10)||300;
+  const left=Math.max(0,Math.min(W-200, pos[0]*cell+cell/2-100));
+  const top=pos[1]*cell - 6;
+  pop.style.left=left+'px'; pop.style.top=top+'px';
+  pop.classList.add('on'); pop.classList.toggle('below', pos[1]<2);
+  if(pos[1]<2) pop.style.top=(pos[1]*cell+cell+cell*0.5)+'px';
+}
+function closeBasePop(){ _popPid=null; const pop=document.getElementById('basePop'); if(pop){ pop.classList.remove('on'); pop.dataset.pid=''; } }
+/* ---- 夜の敵（拠点のはしに見える） ---- */
+function renderBaseFoes(){
+  const box=document.getElementById('baseFoes');
+  if(!S.night){ box.innerHTML=''; box.style.display='none'; return; }
+  box.style.display='';
+  box.innerHTML='<div class="foerow">'+S.night.qs.map((k,i)=>enemySVG((hashStr(k)+i)%6, NIGHT_HUE, 40)).join('')+'</div>'+
+    '<button class="nextbtn show gobtn" onclick="startNightBattle()">🌙 夜の敵と たたかう（のこり '+S.night.qs.length+'体）</button>';
+}
+function playPop(on){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.currentTime; tone(t, on?520:380, 0.08,'square',0.06); }
+
 /* ================= 画面の切りかえ ================= */
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   document.getElementById(id).classList.add('on'); window.scrollTo({top:0,behavior:'smooth'});
   document.body.classList.toggle('inbattle', id==='scrBattle'); document.body.classList.toggle('intitle', id==='scrTitle');
+  if(id!=='scrBase' && typeof stopBaseLife==='function'){ stopBaseLife(); closeBasePop(); }
   if(id!=='scrBattle'){ const fb=document.getElementById('bFb'); if(fb) fb.className='bfb'; } }
-function setNav(which){ ['map','pet','zukan','reward'].forEach(k=>{
+function setNav(which){ ['map','base','pet','zukan','reward'].forEach(k=>{
   const el=document.getElementById('nav'+k[0].toUpperCase()+k.slice(1)); if(el) el.classList.toggle('act',which===k); }); }
 function navShow(v){ document.querySelector('.nav').style.display=v?'':'none'; }
 function goMap(){ B=null; renderMap(); renderMissions(); updateScene(); show('scrMap'); setNav('map'); navShow(true); }
@@ -2374,21 +2734,9 @@ function refreshHud(){
 /* ================= ワールドマップ ================= */
 function renderMap(){
   const wrap=document.getElementById('pathList'); wrap.innerHTML='';
-  /* ふっかつバトル（まちがえた問題の山。夜の敵ができるまで、ここで復習する） */
-  const keys=Object.keys(S.wrong||{});
-  const bc=document.createElement('div');
-  if(keys.length){
-    bc.className='battlecard';
-    const icons=keys.slice(0,6).map((k,i)=>enemySVG((hashStr(k)+i)%6, chById(QMAP[k]._ch).hue, 26)).join('');
-    bc.innerHTML='<div class="bi">👾</div><div class="bb"><h3>ふっかつバトル</h3>'+
-      '<p>まちがえた問題が 敵に なった！ たおすと けいけんち2倍</p><div class="monrow">'+icons+(keys.length>6?'<span>…</span>':'')+'</div></div>'+
-      '<button class="bgo">たたかう ('+keys.length+')</button>';
-    bc.onclick=startRevive;
-  } else {
-    bc.className='battlecard clear';
-    bc.innerHTML='<div class="bi">🏆</div><div class="bb"><h3>ふっかつバトル</h3><p>まちがえた問題の敵は いないよ。</p></div>';
-  }
-  wrap.appendChild(bc);
+  /* いまの時間（ゲームの1日）。まちがえた問題は「ふっかつの山」にたまり、夜の敵が持ってくる */
+  const pile=Object.keys(S.wrong||{}).length;
+  document.getElementById('mapClock').innerHTML=dayClockHTML()+'<div class="pilenote">👾 ふっかつの山（まちがえた問題）：<b>'+pile+'問</b>　夜の敵が 先に 出してくるよ</div>';
   playableChapters().forEach((ch,i)=>{
     const r=chRec(ch.id), sp=spiritOf(ch.id), jn=sp&&joined(sp.id);
     const el=document.createElement('div');
@@ -2402,6 +2750,7 @@ function renderMap(){
       '<div class="meta">'+st('n')+st('o')+st('j')+st('a')+'</div>'+prev+'</div>'+
       '<button class="go">'+(chCleared(ch.id)?'もう一度':'ちょうせん')+'</button>';
     el.onclick=()=>openEntry(ch.id);
+    if(S.night) el.classList.add('nightlock');
     wrap.appendChild(el);
     if(i<playableChapters().length-1){ const c=document.createElement('div'); c.className='connector'; wrap.appendChild(c); }
   });
@@ -2414,6 +2763,7 @@ function renderMap(){
 /* ================= 章の入口 ================= */
 let entryCh=null, entryMode='n';
 function openEntry(chId){
+  if(S.night){ toast('🌙 夜のあいだは ステージに 行けないよ。拠点で 夜の敵を たおそう！'); goBase(); return; }
   entryCh=chById(chId); if(!entryCh) return;
   entryMode=S.mode||'n';
   renderEntry(); show('scrEntry'); setNav('map'); navShow(true);
@@ -2594,29 +2944,31 @@ function setPetName(){
   S.partners.rio.name=v.slice(0,8); save(); renderPet(); toast('「'+v+'」と なかまになった！'); confettiRain(14);
 }
 function renamePet(){ S.partners.rio.name=''; renderPet(); }
-function feedPet(kind){
-  const pid=petSel, st=S.partners[pid], P=partnerById(pid);
+/* ご飯をあげる（相棒の画面・拠点の両方から）。ふつうのご飯＝成長+10、好物＝+20 */
+function feedPartner(pid,kind){
+  const st=S.partners[pid], P=partnerById(pid); if(!st||!P) return;
   if(kind==='fav'){ const k=P.fav.id; if((S.food.fav[k]||0)<1) return; S.food.fav[k]--; }
   else { if((S.food.gohan||0)<1) return; S.food.gohan--; }
   const before=pStage(pid);
-  st.g=(st.g||0)+(kind==='fav'?20:10); save();
+  st.g=(st.g||0)+(kind==='fav'?20:10);
+  misProg('feed',1);
   const after=pStage(pid);
-  renderPet(); refreshHud();
-  const pb=document.getElementById('petBox'); pb.classList.remove('munch'); void pb.offsetWidth; pb.classList.add('munch');
-  petSay(kind==='fav'? (P.fav.name+'！ だいこうぶつ！') : pickLine('feed',pid));
+  const line = kind==='fav'? (P.fav.name+'！ だいこうぶつ！') : pickLine('feed',pid);
+  let evo=null;
   if(after>before){
     S.medals=(S.medals||0)+1;
-    if(after===ULT_IDX && celebrateUlt(pid)){
-      save(); refreshHud(); renderPet(); playUltimate(); confettiRain(48);
-      toast('👑✨ '+pName(pid)+'が アルティメットに 究極進化！！　🎖+'+(P.starter?6:3));
-      grantPending(()=>{});
-      return;
-    }
-    save(); refreshHud();
-    playEvolve(); confettiRain(26);
-    toast('✨ '+pName(pid)+'が「'+PET_STAGES[after].name+'」に進化！　🎖+1');
+    evo = (after===ULT_IDX && celebrateUlt(pid))? 'ult' : 'evo';
   }
+  save(); refreshHud(); checkMissions();
+  const onPet=document.getElementById('scrPet').classList.contains('on');
+  const onBase=document.getElementById('scrBase').classList.contains('on');
+  if(onPet){ renderPet(); const pb=document.getElementById('petBox'); if(pb){ pb.classList.remove('munch'); void pb.offsetWidth; pb.classList.add('munch'); } petSay(line); }
+  if(onBase){ placePartners(); renderBasePop(pid); const el=document.getElementById('bp_'+pid); if(el){ el.classList.remove('munch'); void el.offsetWidth; el.classList.add('munch'); }
+    const say=document.querySelector('#basePop .bpsay'); if(say) say.textContent=line; }
+  if(evo==='ult'){ playUltimate(); confettiRain(48); toast('👑✨ '+pName(pid)+'が アルティメットに 究極進化！！　🎖+'+(P.starter?6:3)); grantPending(()=>{}); }
+  else if(evo==='evo'){ playEvolve(); confettiRain(26); toast('✨ '+pName(pid)+'が「'+PET_STAGES[after].name+'」に進化！　🎖+1'); }
 }
+function feedPet(kind){ feedPartner(petSel,kind); }
 function petTier(pid){ const s=pStage(pid||petSel); return s<=1?'e': s<=3?'y': s<=5?'a':'u'; }
 function pickLine(ctx,pid){
   pid=pid||petSel;
@@ -2764,6 +3116,20 @@ function parentRestore(){
   confettiRain(26); toast('🛠 復元したよ！　おかえりなさい！');
   setTimeout(goMap,700);
 }
+/* おうちの人メニュー：データを消して最初から（v6.1 の保存 rikaquest_v1 は消さない。v7 の保存を新しい状態で上書きする） */
+function eraseAll(){
+  if(!confirm('この端末の りかクエストの 進み具合を ぜんぶ消して、最初から はじめます。もとに もどせません。よいですか？')) return;
+  if(!confirm('ほんとうに 消しますか？（ひきつぎコードを 作っていなければ、もどせません）')) return;
+  const keepSnd=S.snd;
+  S=newS(); S.snd=keepSnd; fixS(); ensureMissions(); save();
+  basePos={}; refreshHud(); _skyPhase=null; updateScene();
+  toast('🗑 データを 消したよ。最初から はじめよう！');
+  setTimeout(()=>{ show('scrTitle'); renderTitlePets(); },600);
+}
+function renderTitlePets(){
+  const list=[S.party[0]].concat(joinedList().map(p=>p.id).filter(id=>id!==S.party[0])).slice(0,3);
+  document.getElementById('titlePets').innerHTML=list.map((pid,i)=>partnerSVG(pid,pStage(pid),i===0?120:80,(S.partners[pid]||{}).wear)).join('');
+}
 function toggleSnd(){ S.snd=!S.snd; save(); syncSndBtn(); if(S.snd) playEvolve(); }
 function syncSndBtn(){ const b=document.getElementById('sndBtn'); if(b) b.textContent='サウンド：'+(S.snd?'ON':'OFF'); }
 let _nagged=false;
@@ -2780,6 +3146,7 @@ function startGame(){
   ac();
   goMap();
   showWelcome();
+  if(S.night) setTimeout(()=>toast('🌙 夜の とちゅうだよ。拠点で 夜の敵を たおそう！'),500);
 }
 function showWelcome(){
   const w=S.welcome; if(!w) return;
@@ -2799,20 +3166,6 @@ function showWelcome(){
 }
 function closeWelcome(){ S.welcome=null; save(); document.getElementById('welModal').classList.remove('on'); }
 
-/* ================= 自然の背景（段階2で、朝・昼・夜の空と拠点の絵に置きかえる） ================= */
-function updateScene(){
-  const cleared=clearedCount();
-  document.getElementById('bgScene').classList.toggle('on',cleared>=1);
-  const f=document.getElementById('fauna'); f.innerHTML='';
-  const ic=['🦋','🐝','🦋','🐦','🌼'];
-  const n=Math.min(cleared,5);
-  for(let i=0;i<n;i++){ const s=document.createElement('span');
-    s.textContent=ic[i%ic.length];
-    s.style.left=(8+Math.random()*78)+'%'; s.style.top=(13+Math.random()*44)+'%';
-    s.style.fontSize=(18+Math.random()*9)+'px';
-    s.style.animationDuration=(7+Math.random()*6)+'s'; s.style.animationDelay=(-Math.random()*7)+'s';
-    f.appendChild(s); }
-}
 
 /* ================= バトル =================
    ふつう＝敵6体（1問ずつ）＋ボス（2問）／鬼・地獄＝敵2体＋ボス（2問）／全部＝ふつう→鬼→地獄を続けて。
@@ -2841,28 +3194,34 @@ function startStage(chId,mode){
     const bi=bossFor(ch,d,si);
     queue.push(Object.assign({kind:'boss', seg:si, qs:half?bossQ.slice(0,1):bossQ, hp:half?1:2, max:2, half:half}, bi));
   });
-  beginBattle({chId:chId, ch:ch, mode:mode, queue:queue, revive:false, halfUsed:halfUsed});
+  beginBattle({chId:chId, ch:ch, mode:mode, queue:queue, night:false, halfUsed:halfUsed});
 }
-function startRevive(){
-  const keys=shuffle(Object.keys(S.wrong||{}).filter(k=>QMAP[k])).slice(0,10);
-  if(!keys.length){ toast('ふっかつの山は からっぽ！'); return; }
-  const queue=keys.map((k,i)=>({kind:'mob', seg:0, type:(hashStr(k)+i)%6, qs:[QMAP[k]], hp:1, max:1, name:ENEMY_TYPES[(hashStr(k)+i)%6].name, revive:true}));
-  beginBattle({chId:null, ch:null, mode:'n', queue:queue, revive:true});
+/* ---- 夜の敵（段階2）：ふっかつの山から先に出る。まちがえると ご飯を1こ持っていかれ、その問題は次の夜にも出る ---- */
+const NIGHT_HUE='#5b55b0';
+function nightFoe(k,i){ const t=(hashStr(k)+i)%6; return {kind:'mob', seg:0, type:t, qs:[QMAP[k]], hp:1, max:1, name:'夜の'+ENEMY_TYPES[t].name, night:true}; }
+function startNightBattle(){
+  if(!S.night){ toast('いまは 夜じゃないよ'); return; }
+  S.night.qs=S.night.qs.filter(k=>QMAP[k]);
+  if(!S.night.qs.length){ const r=endNight(); return showResult({nightEnd:true, end:r, kills:0, total:0, xp:0, combo:0, gain:{blocks:{},gohan:0,fav:{}}, ults:[], msgs:[]}); }
+  const queue=S.night.qs.map((k,i)=>nightFoe(k,i));
+  beginBattle({chId:null, ch:null, mode:'n', queue:queue, night:true});
 }
+function syncNightQueue(){ if(B && B.night && S.night) S.night.qs=B.queue.map(e=>e.qs[0].id); }
 function beginBattle(o){
   const sk=partySkills(S.party);
   B=Object.assign(o,{
     party:S.party.slice(), sk:sk,
     total:o.queue.length, kills:0,
     firstTry:{}, combo:0, bestCombo:0, xp:0, correct:0,
-    gain:{blocks:{}, gohan:0, fav:{}},
+    gain:{blocks:{}, gohan:0, fav:{}, stolen:0},
     hints:3+sk.hint, erase:sk.erase, guard:sk.guard,
     wrongStreak:0, cur:null, locked:false
   });
   pendingCards=[];
-  if(!o.revive){ S.mode=o.mode; save(); }
+  if(!o.night){ S.mode=o.mode; save(); }
   show('scrBattle'); navShow(false);
-  document.getElementById('bTag').textContent = o.revive? '👾 ふっかつバトル' : ('第'+o.ch.no+'章 '+o.ch.region+'　'+MODES[o.mode].icon+MODES[o.mode].label);
+  document.getElementById('bTag').textContent = o.night? ('🌙 '+S.day+'日目の 夜の襲撃') : ('第'+o.ch.no+'章 '+o.ch.region+'　'+MODES[o.mode].icon+MODES[o.mode].label);
+  document.body.classList.toggle('nightbattle', !!o.night);
   renderPartnerInArena();
   nextQuestion(true);
 }
@@ -2882,7 +3241,7 @@ function nextQuestion(first){
   let svg;
   if(enc.kind==='boss' && enc.cursed) svg=partnerSVG(enc.pid,4,esz+18,null,{cursed:true});
   else if(enc.kind==='boss') svg=enemySVG(enc.type,(B.ch?B.ch.hue:'#8a78c9'),esz+12,true);
-  else svg=enemySVG(enc.type,(B.ch?B.ch.hue:chById(q._ch).hue),esz,false);
+  else svg=enemySVG(enc.type,(B.night?NIGHT_HUE:(B.ch?B.ch.hue:chById(q._ch).hue)),esz,false);
   const hearts = enc.kind==='boss'? '<div class="ehp">'+Array.from({length:enc.max}).map((_,i)=>'<i class="'+(i<enc.hp?'on':'')+'"></i>').join('')+'</div>' : '';
   ew.className='enemy appear'+(enc.kind==='boss'?' boss':'');
   ew.innerHTML='<div class="esvg">'+svg+'</div><div class="ename">'+(enc.kind==='boss'?'👑 ':'')+enc.name+(enc.half?'（体力はんぶん）':'')+'</div>'+hearts;
@@ -2897,7 +3256,7 @@ function nextQuestion(first){
   }
   /* のこり */
   const left=B.queue.length;
-  document.getElementById('bLeft').textContent= B.revive? ('のこり '+left+'体') : ('のこり '+left+'体');
+  document.getElementById('bLeft').textContent='のこり '+left+'体';
   document.getElementById('bProg').style.width=Math.round((1-left/Math.max(B.total,left))*100)+'%';
   updateBattleTools(); updateComboTag();
   document.getElementById('bSay').className='bsay';
@@ -2949,6 +3308,7 @@ function answerSlot(slot){
   const cur=B.cur, q=cur.q, enc=cur.enc;
   cur.answered=true; B.locked=true;
   const ok = cur.order[slot]===0;
+  if(!B.night) S.dayQ=(S.dayQ||0)+1;   /* ゲームの1日は、ステージで答えた数で進む */
   if(!(q.id in B.firstTry)) B.firstTry[q.id]=ok;
   const cards=[0,1,2,3].map(i=>document.getElementById('bc'+i));
   cards.forEach((c,i)=>{ if(i!==slot && cur.order[i]!==0) c.classList.add('dim'); });
@@ -2959,14 +3319,19 @@ function answerSlot(slot){
   if(ok){
     B.correct++; B.combo++; B.bestCombo=Math.max(B.bestCombo,B.combo); B.wrongStreak=0;
     /* 経験値 */
-    const mult = B.revive? 2 : MODES[B.mode].mult;
+    const mult = B.night? 2 : MODES[B.mode].mult;
     const g=Math.round((10+Math.min(B.combo-1,5)*2)*mult*(1+B.sk.xp));
     B.xp+=g; S.xp+=g;
     /* ブロックとご飯 */
     const ch=chById(q._ch);
-    const segMode = B.revive? 'n' : (B.mode==='a'? ['n','o','j'][enc.seg] : B.mode);
+    const segMode = B.night? 'n' : (B.mode==='a'? ['n','o','j'][enc.seg] : B.mode);
     const got=[];
-    let nb=(cur.hintUsed?1:2)+B.sk.block;
+    if(B.night){
+      /* 夜の敵をたおす：ご飯1こと夜の石1こ（とくぎのブロック・ご飯もつく） */
+      S.food.gohan++; B.gain.gohan++; got.push('<span class="dropi">'+GOHAN.icon+'</span>');
+      addBlock('yoru',1); B.gain.blocks.yoru=(B.gain.blocks.yoru||0)+1; got.push(blockSVG('yoru',18));
+    }
+    let nb=B.night? B.sk.block : (cur.hintUsed?1:2)+B.sk.block;
     for(let i=0;i<nb;i++){
       let k;
       if(i===0) k=ch.blocks[Math.floor(Math.random()*ch.blocks.length)];
@@ -2976,19 +3341,23 @@ function answerSlot(slot){
       addBlock(k,1); B.gain.blocks[k]=(B.gain.blocks[k]||0)+1; got.push(blockSVG(k,18));
     }
     const sp=partnerById(ch.spirit);
-    if(sp && Math.random()<0.25){ addFav(sp.fav.id,1); B.gain.fav[sp.fav.id]=(B.gain.fav[sp.fav.id]||0)+1; got.push('<span class="dropi">'+sp.fav.icon+'</span>'); }
+    if(B.night){ /* 夜は上でご飯をもらった */ }
+    else if(sp && Math.random()<0.25){ addFav(sp.fav.id,1); B.gain.fav[sp.fav.id]=(B.gain.fav[sp.fav.id]||0)+1; got.push('<span class="dropi">'+sp.fav.icon+'</span>'); }
     else { S.food.gohan++; B.gain.gohan++; got.push('<span class="dropi">'+GOHAN.icon+'</span>'); }
     for(let i=0;i<B.sk.food;i++){ S.food.gohan++; B.gain.gohan++; got.push('<span class="dropi">'+GOHAN.icon+'</span>'); }
     /* 記録 */
     if(!S.solved[q.id]) S.solved[q.id]=1;
-    if(B.revive && S.wrong[q.id]) delete S.wrong[q.id];
+    if(B.night && S.wrong[q.id]) delete S.wrong[q.id];
     misProg('correct',1); misBest('combo',B.combo);
     if(B.combo>=5 && !S.cards.m_combo) pendingCards.push('m_combo');
     enc.hp--;
     const down = enc.hp<=0;
     attackAnim(slot, down, got);
     playHit();
-    if(down){ B.kills++; B.queue.shift(); }
+    if(down){ B.kills++; B.queue.shift();
+      if(B.night && S.night){ S.night.done=(S.night.done||0)+1; syncNightQueue();
+        /* 最後の敵をたおしたら、その場で朝にする（結果を見る前にアプリを閉じても、日がすすむように） */
+        if(!B.queue.length){ checkMissions(); B.nightEnd=endNight(); } } }
     else { enc.qs.shift(); updateHearts(enc); }
     showFb(true, (down? (enc.kind==='boss'?'ボスを たおした！':enc.name+'を たおした！') : 'ボスに あたった！')+'　＋'+g+'けいけんち', q.e, got);
     if(Math.random()<0.35) partnerSay(pickLine(B.combo>=3?'combo':'correct',B.party[0]));
@@ -3001,7 +3370,16 @@ function answerSlot(slot){
     ew.classList.remove('dodge'); void ew.offsetWidth; ew.classList.add('dodge');
     floatText(ew,'よけた！','#7c5cff');
     playDodge(); springBack();
-    if(B.revive || enc.revive){ B.queue.shift(); }
+    let stoleMsg='';
+    if(B.night){
+      /* 夜：ご飯を1こ持っていかれる（なければ取られない）。その問題は山にのこり、次の夜にも出る。
+         この夜の敵は、べつの問題を持って列のうしろへ */
+      if((S.food.gohan||0)>0){ S.food.gohan--; B.gain.stolen++; if(S.night) S.night.food=(S.night.food||0)+1; stoleMsg='ご飯を 1こ 持っていかれた！　'; }
+      B.queue.shift();
+      const used=B.queue.map(e=>e.qs[0].id).concat([q.id]);
+      const nk=pickNightQuestions(1, used)[0] || q.id;
+      enc.qs=[QMAP[nk]]; B.queue.push(enc); syncNightQueue();
+    }
     else if(enc.kind==='mob'){
       B.queue.shift();
       let at=B.queue.findIndex(e=>e.kind==='boss' && e.seg===enc.seg);
@@ -3009,7 +3387,7 @@ function answerSlot(slot){
       enc.qs=[q]; B.queue.splice(at,0,enc);
     } else { enc.qs.push(enc.qs.shift()); }
     B.wrongStreak++;
-    let msg = B.revive? enc.name+'は にげていった…' : enc.name+'が「よけた！」　あとで もう一度 出てくるよ';
+    let msg = B.night? stoleMsg+'敵は べつの問題を 持って もう一度 くるよ' : enc.name+'が「よけた！」　あとで もう一度 出てくるよ';
     showFb(false, msg, '正かいは「'+q.a[0]+'」。'+q.e);
     if(B.wrongStreak===2){ partnerSay(pickLine('warn2',B.party[0])); setTimeout(()=>toast('⚠️ つぎも まちがえると あいぼうが 退化しちゃう！　よく読んで！'),300); }
     else if(B.wrongStreak>=3){
@@ -3036,8 +3414,15 @@ function showFb(ok,title,body,got){
 function hideFb(){ document.getElementById('bFb').className='bfb'; }
 function battleNext(){ if(!B) return; nextQuestion(false); }
 function quitBattle(){
+  if(B && B.night){
+    if(!confirm('夜の戦いを 中断する？（たおした敵と もらった物は のこるよ。夜のあいだは ステージに 行けないよ）')) return;
+    syncNightQueue(); save(); B=null; document.body.classList.remove('nightbattle'); goBase(); return;
+  }
   if(B && !confirm('バトルを やめて マップに もどる？（もらったブロックや経験値は のこるよ）')) return;
-  B=null; goMap();
+  B=null;
+  const nightNow=maybeStartNight();
+  goMap();
+  if(nightNow) setTimeout(()=>toast('🌙 夜に なった！　夜の敵が 拠点に 来ている'),400);
 }
 
 /* ---- 相棒の表示と、スワイプで答える操作 ---- */
@@ -3134,7 +3519,8 @@ function burstAt(x,y){ const box=document.getElementById('confetti');
 /* ---- バトルの終わり ---- */
 function finishBattle(){
   if(!B) return goMap();
-  if(B.revive) return finishRevive();
+  document.body.classList.remove('nightbattle');
+  if(B.night) return finishNightBattle();
   const ch=B.ch, mode=B.mode;
   const asked=Object.keys(B.firstTry), first=asked.filter(k=>B.firstTry[k]).length, total=asked.length||1;
   const stars = first===total?3 : first>=Math.ceil(total*0.6)?2 : 1;
@@ -3167,8 +3553,9 @@ function finishBattle(){
   }
   const ults=checkUlt();
   checkMissions();
+  const nightNow=maybeStartNight();
   fixS(); save(); refreshHud(); updateScene();
-  const R={stars:stars, first:first, total:asked.length, xp:B.xp, combo:B.bestCombo, gain:B.gain, joined:joinedNow, ults:ults, msgs:msgs, ch:ch, mode:mode, revive:false};
+  const R={stars:stars, first:first, total:asked.length, xp:B.xp, combo:B.bestCombo, gain:B.gain, joined:joinedNow, ults:ults, msgs:msgs, ch:ch, mode:mode, nightNow:nightNow};
   B=null;
   grantPending(()=>{
     const sp2=Object.keys(S.cards).filter(k=>!k.startsWith('m_')).length; const extra=[];
@@ -3177,14 +3564,15 @@ function finishBattle(){
     if(extra.length){ pendingCards=extra; grantPending(()=>showResult(R)); } else showResult(R);
   });
 }
-function finishRevive(){
-  const remain=Object.keys(S.wrong||{}).length;
-  const msgs=[];
-  if(remain===0 && B.kills>=5){ S.medals+=1; msgs.push('🏆 ふっかつの山を ぜんぶ たおした！　メダル+1'); }
+function finishNightBattle(){
   S.bestComboEver=Math.max(S.bestComboEver||0,B.bestCombo);
-  const ults=checkUlt(); checkMissions(); save(); refreshHud();
-  const R={revive:true, kills:B.kills, total:B.total, xp:B.xp, combo:B.bestCombo, gain:B.gain, ults:ults, msgs:msgs};
-  B=null; showResult(R);
+  const ults=checkUlt(); checkMissions();
+  const R={nightEnd:true, kills:B.kills, total:B.total, xp:B.xp, combo:B.bestCombo, gain:B.gain, ults:ults, msgs:[]};
+  R.end=B.nightEnd||endNight();
+  if(R.end.medal) R.msgs.push('🏆 夜を '+R.end.nights+'回 守りきった！　メダル+1');
+  fixS(); save(); refreshHud(); updateScene();
+  B=null;
+  grantPending(()=>showResult(R));
 }
 /* アルティメット：章の精霊はその章の全問（16問）に一度ずつ正解、はじまりの相棒は全章の全問に正解。
    そのうえで「てんくうしゅ」まで育っていれば、アルティメットになる（まだなら、育ったときになる） */
@@ -3211,9 +3599,10 @@ function showResult(R){
   lastResult=R;
   const el=document.getElementById('rsBody');
   let h='';
-  if(R.revive){
-    h+='<div class="stars">⚔️</div><div class="big pop">ふっかつバトル しゅうりょう！</div>';
-    h+='<div class="stat"><div>たおした<b>'+R.kills+'/'+R.total+'体</b></div><div>けいけんち<b>+'+R.xp+'</b></div><div>さい高コンボ<b>'+R.combo+'</b></div></div>';
+  if(R.nightEnd){
+    h+='<div class="stars">🌅</div><div class="big pop">朝に なった！</div><div class="rsub">'+R.end.day+'日目の 朝。夜の敵を ぜんぶ たおしたよ</div>';
+    h+='<div class="stat"><div>たおした敵<b>'+R.end.total+'体</b></div><div>けいけんち<b>+'+R.xp+'</b></div><div>とられたご飯<b>'+R.end.food+'こ</b></div></div>';
+    h+='<div class="rsnote">守りきった夜：'+R.end.nights+'回（5回ごとに メダル1まい）　ミッションが 入れかわったよ</div>';
   } else {
     h+='<div class="stars">'+'★'.repeat(R.stars)+'☆'.repeat(3-R.stars)+'</div>';
     h+='<div class="big pop">'+(R.stars===3?'パーフェクト！':'ステージクリア！')+'</div>';
@@ -3226,19 +3615,22 @@ function showResult(R){
   if(g.gohan) items+='<span class="gi"><span class="dropi">'+GOHAN.icon+'</span>×'+g.gohan+'</span>';
   for(const k in g.fav){ const P=PARTNERS.find(p=>p.fav.id===k); items+='<span class="gi"><span class="dropi">'+(P?P.fav.icon:'🍬')+'</span>×'+g.fav[k]+'</span>'; }
   if(items) h+='<div class="rsgot"><div class="rsh">もらったもの</div>'+items+(g.blocks.bed?'<div class="rsnote">★がふえた！ 宝箱から ベッドが出たよ</div>':'')+'</div>';
+  if(R.nightNow) h+='<div class="rsnight"><b>🌙 夜に なった！</b><br>夜の敵が 拠点に 向かっている…　まちがえた問題を 持っているよ。<br><small>夜のあいだは ステージに 行けない。敵を ぜんぶ たおすと 朝に なる</small></div>';
   if(R.joined){
     h+='<div class="rsjoin"><div class="jsvg">'+partnerSVG(R.joined,0,96)+'</div><div><b>のろいが とけた！</b><br>'+pName(R.joined)+'が たまごの すがたで なかまに なった！（メダル+1）<br><small>ごはんを あげて そだてよう</small></div></div>';
   }
   (R.ults||[]).forEach(pid=>{ h+='<div class="rsjoin ult"><div class="jsvg">'+partnerSVG(pid,8,80,(S.partners[pid]||{}).wear)+'</div><div><b>究極進化！</b><br>'+pName(pid)+'が アルティメットに なった！</div></div>'; });
   (R.msgs||[]).forEach(m=>{ h+='<div class="rsnote">'+m+'</div>'; });
   h+='<div class="rsbtns">';
-  if(!R.revive) h+='<button class="nextbtn show" onclick="openEntry(\''+R.ch.id+'\')">もう一度 あそぶ</button>';
+  if(R.nightNow) h+='<button class="nextbtn show gobtn" onclick="goBase()">🏡 拠点を 守りにいく</button>';
+  if(!R.nightEnd && !R.nightNow) h+='<button class="nextbtn show" onclick="openEntry(\''+R.ch.id+'\')">もう一度 あそぶ</button>';
   if(R.joined) h+='<button class="nextbtn show purple" onclick="goPet(\''+R.joined+'\')">なかまを 見にいく 🥚</button>';
+  if(R.nightEnd) h+='<button class="nextbtn show" onclick="goBase()">🏡 拠点へ</button>';
   h+='<button class="nextbtn show" onclick="goMap()">マップへ もどる</button></div>';
   el.innerHTML=h;
   show('scrResult'); navShow(true);
   if(R.joined){ playJoin(); confettiRain(30); }
-  else if(R.revive){ if(R.kills===R.total&&R.total>0) confettiRain(26); }
+  else if(R.nightEnd){ confettiRain(22); }
   else if(R.stars>=2) confettiRain(R.stars===3?28:16);
   (R.ults||[]).forEach(()=>{ playUltimate(); confettiRain(40); });
   if(R.msgs&&R.msgs.length) setTimeout(()=>toast(R.msgs[0]),900);
@@ -3252,7 +3644,7 @@ function playJoin(){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.c
 
 
 /* ================= はじめる ================= */
-const APP_VER='v7.0・全'+playableChapters().length+'章';
+const APP_VER='v7.1・全'+playableChapters().length+'章';
 load(); syncSndBtn();
 window.addEventListener('beforeunload', function(e){
   if((S.xp||0) > 0 && backupBehind() >= 30){ e.preventDefault(); e.returnValue='ひきつぎコードのバックアップを作りましたか？'; return e.returnValue; }
@@ -3261,8 +3653,7 @@ ensureMissions();
 buildScene(); updateScene(); refreshHud(); setupDrag();
 document.getElementById('titleVer').textContent=APP_VER;
 document.getElementById('mapVer').textContent=APP_VER;
-(function(){ const list=[S.party[0]].concat(joinedList().map(p=>p.id).filter(id=>id!==S.party[0])).slice(0,3);
-  document.getElementById('titlePets').innerHTML=list.map((pid,i)=>partnerSVG(pid,pStage(pid),i===0?120:80,(S.partners[pid]||{}).wear)).join(''); })();
+renderTitlePets();
 
 </script>
 </body>
