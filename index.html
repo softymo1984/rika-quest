@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ================================================================
- りかクエスト  index.html  v7.1（勇者編・段階2：拠点と夜）
+ りかクエスト  index.html  v7.2（勇者編・段階3：物語・合体・城）
  このファイル1つでゲームがすべて動く（ほかに使うのは icon.png だけ）。
  GitHub Pages で公開する。更新は、このファイルを同じ名前で上げ直す。
 
@@ -20,12 +20,19 @@
     図は自作のSVGで描く。問題文も、問題集と同じ文にしない。
  6. 外部の素材・エンジン・Webフォント・外部スクリプトは使わない。相棒・敵・ブロックの絵はすべて自作のSVG。
  7. 子どもの名前・PIN・ひきつぎコードは、このファイルに書かない。
+    勇者の名前は、はじめに入れてもらい、端末の保存（S.hero.name）の中だけに入れる。
  8. 版番号を上げる（この先頭と、スクリプトの最後にある APP_VER。タイトル画面とマップに出る）。
  9. スキャンから公開まで（1単元を1回の作業で終える）：
     新しい部屋でスキャンを渡す → その単元の問題16問（ふつう8・鬼4・地獄4）を、G4Q に
     Object.assign(G4Q,{章ID:[…]}) の形で足す（章IDは G4_CHAPTERS の 18〜34章）→
     検査 → index.html を渡す → 上げる。4年下の章（18〜34章）は、問題（qs）が空のあいだマップに出ない。
     スキャンした問題集のページは、公開リポジトリに入れない。
+    章の入口のお話（CH_STORY）と精霊のお礼も、その章の分を足す。精霊のとくぎ・絵（PARTNERS）も足す。
+    4年下の「きその定着(3)(4)」「特別問題(3)(4)」は G4Q.nazoma（ID g4-nazoma-001…）に足すと、ナゾーマ城の問題にまざる。
+ 11. 城（段階3）：中ボスの城（はてなの城）の問題は G4Q.shiro1（第19回の範囲・ID g4-shiro1-001…）。
+    城の問題は QMAP に入るが、TOTAL_Q（はじまりの相棒のアルティメットの条件）には数えない。
+ 12. 合体：S.partners[host].fz={b,ga,gb}。b は かくれる（S.party に入れない）。分裂で合体中の成長を半分ずつ分け、
+    合体前より へらさない。合体中の進化ではメダルを出さない（分裂したときに出す）。
  10. お渡しする前のテスト（全部通す。通らなければ渡さない）：
     - 構文チェック（scriptを取り出して node --check）
     - 問題データの検査（全問に答え4つ・正解1つ・ヒント・解説、答え16字以内、IDが重ならない）
@@ -702,6 +709,67 @@ body.nightbattle .enemy .ename{background:#2b2560;color:#fff}
 .baseglow i.yoru{background:radial-gradient(circle,#b9a8ffcc 0,#a99cff55 45%,#a99cff00 70%)}
 @keyframes glowp{0%,100%{opacity:.85}50%{opacity:1}}
 .basegrid,.bcell,.palb,.bpart{touch-action:manipulation}
+/* ===== 段階3：物語・名前・合体・城・きせかえタブ ===== */
+.thero{font-weight:900;font-size:15px;color:var(--ink);margin:4px 0 0;min-height:20px}
+.thero b{color:var(--orange)}
+.thero .ttl{display:block;font-size:12px;color:var(--purple);margin-top:2px}
+#storyModal,#nameModal{z-index:65}
+.storybox{background:#fff;border-radius:24px;padding:16px 16px 14px;width:min(92vw,420px);text-align:center;border:3px solid #ffe7a8;box-shadow:0 10px 30px #0004}
+.storybox.boss{border-color:#c9a8ff;background:linear-gradient(180deg,#f6f0ff,#ffffff)}
+.storybox.narr{border-color:#cfe6ff;background:linear-gradient(180deg,#f2f8ff,#ffffff)}
+.stimg{min-height:96px;display:grid;place-items:center}
+.stimg svg{display:block}
+.stbook{font-size:58px;line-height:1.2}
+.stwho{display:inline-block;margin:2px 0 4px;background:var(--ink);color:#fff;font-weight:900;font-size:12px;border-radius:10px;padding:2px 10px}
+.sttxt{margin:4px 2px 12px;font-size:15.5px;line-height:1.75;font-weight:700;text-align:left;min-height:56px}
+.namebox2{background:#fff;border-radius:22px;padding:18px;width:min(92vw,380px);text-align:center}
+.namebox2 h3{margin:0 0 6px;color:var(--orange)}
+.namebox2 p{font-size:12.5px;color:var(--sub);margin:0 0 10px}
+.namebox2 input,.setin{width:100%;box-sizing:border-box;border:3px solid var(--line);border-radius:14px;padding:12px;font-size:18px;font-weight:900;font-family:var(--font);text-align:center}
+.setin{font-size:15px;padding:9px;width:auto;flex:1;min-width:0}
+.namebox2 .row{display:flex;justify-content:center;margin-top:12px}
+.namebox2 .ok{border:0;border-radius:14px;padding:11px 22px;font-weight:900;font-family:var(--font);font-size:16px;background:var(--grass);color:#fff;box-shadow:0 4px 0 var(--grassd)}
+.fnote{font-size:12.5px;color:var(--sub);line-height:1.6;text-align:left;margin:0 2px 8px}
+.fusenote{font-size:12px;font-weight:900;color:var(--purple);margin:-2px 0 4px}
+.dressbtn.fusebtn{background:linear-gradient(90deg,#b48ad6,#7c5cff);color:#fff;border-color:#5a3fe0}
+.ptile.fused{border-color:#b48ad6;background:linear-gradient(180deg,#f6f0ff,#fff)}
+.fusefx{position:fixed;inset:0;z-index:66;background:#1a0f33e6;display:none;align-items:center;justify-content:center}
+.fusefx.on{display:flex;animation:fade .2s}
+.fusefx .fxin{position:relative;width:min(92vw,380px);height:380px;text-align:center;color:#fff}
+.fusefx .fxl,.fusefx .fxr{position:absolute;top:90px}
+.fusefx .fxl{left:0;animation:fxl 1s ease-in forwards}
+.fusefx .fxr{right:0;animation:fxr 1s ease-in forwards}
+@keyframes fxl{0%{transform:translateX(0)}80%{transform:translateX(calc(min(46vw,190px) - 48px)) scale(.8);opacity:1}100%{transform:translateX(calc(min(46vw,190px) - 48px)) scale(.4);opacity:0}}
+@keyframes fxr{0%{transform:translateX(0)}80%{transform:translateX(calc(-1 * (min(46vw,190px) - 48px))) scale(.8);opacity:1}100%{transform:translateX(calc(-1 * (min(46vw,190px) - 48px))) scale(.4);opacity:0}}
+.fusefx .fxflash{position:absolute;left:50%;top:138px;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff;opacity:0;animation:fxflash .6s ease-out .85s forwards}
+@keyframes fxflash{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(30)}}
+.fusefx .fxnew{position:absolute;left:0;right:0;top:40px;opacity:0;animation:fxnew .6s ease-out 1.1s forwards}
+.fusefx .fxnew b{display:block;font-size:22px;margin-top:4px}
+.fusefx .fxnew small{display:block;font-size:12px;opacity:.9;margin-top:4px;padding:0 10px}
+@keyframes fxnew{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:scale(1)}}
+.fusefx .nextbtn{position:absolute;left:10%;right:10%;bottom:6px;width:80%;opacity:0;animation:fade .3s 1.6s forwards}
+.stage.castle{background:linear-gradient(135deg,#f3ecff,#ffffff);border-color:#cbb6f5}
+.stage.castle.locked{background:#f4f2f7;border-style:dashed;cursor:default;opacity:.92}
+.stage.castle h3{color:#5a3fa0}
+.stage.castle.locked h3{color:#8a8298}
+.castleicn{background:#efe6ff!important}
+.cwhy{font-size:11px;font-weight:700;color:var(--sub);line-height:1.5}
+.castlehead .espirit p{font-size:12.5px}
+.cforms{display:grid;gap:6px}
+.cform{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center}
+.cform b{font-size:13px;color:#5a3fa0}
+.cform span{font-size:12.5px;font-weight:900}
+.cform small{grid-column:1/3;font-size:11px;color:var(--sub);font-weight:700}
+.cwarn{margin:10px 2px;font-size:12.5px;font-weight:900;border-radius:12px;padding:9px 10px;background:#fff4e0;border:2px solid #ffc27a;color:#a85a00;line-height:1.5}
+.cwarn.ok{background:#f1ffef;border-color:#9fd89a;color:#2f7a2a}
+.estory{background:#fffdf3;border:2px solid #f3e2a8;border-radius:14px;padding:8px 12px;margin:8px 0 0}
+.estory p{margin:2px 0;font-size:13px;line-height:1.65;font-weight:700}
+.estory.done{background:#f3fff1;border-color:#b9e6b0}
+.estory .thx{color:#2f7a2a}
+.dtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0 2px}
+.dtabs button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:5px 2px;font-weight:900;font-size:11px;font-family:var(--font);color:var(--ink);line-height:1.3}
+.dtabs button small{display:block;font-size:10px;color:var(--sub)}
+.dtabs button.act{background:#fff6dc;border-color:var(--orange)}
 </style>
 </head>
 <body class="intitle">
@@ -729,6 +797,7 @@ body.nightbattle .enemy .ename{background:#2b2560;color:#fff}
 <section id="scrTitle" class="screen on" onclick="startGame()">
   <div class="tlogo">りか<span class="em">クエスト</span></div>
   <div class="tsub">― 勇者編 ―</div>
+  <div class="thero" id="titleHero"></div>
   <div class="tpets" id="titlePets"></div>
   <div class="ttap">タップして はじめる</div>
   <div class="tver" id="titleVer">v7.0・全17章</div>
@@ -739,7 +808,7 @@ body.nightbattle .enemy .ename{background:#2b2560;color:#fff}
   <div class="title-h"><h1 class="pop">りか<span class="em">クエスト</span></h1><span>勇者編</span></div>
   <div class="maptop">
     <h2 class="pop">ワールドマップ <span style="font-size:10px;background:#ffffff33;border-radius:10px;padding:2px 8px;vertical-align:middle" id="mapVer">v7.0・全17章</span></h2>
-    <p>地方の敵が 理科の問題を 出してくる！ あいぼうを 答えのカードへ スワイプして たおそう。ボスを「ふつう」で たおすと、のろわれた精霊が なかまに なるよ。</p>
+    <p>地方の敵が 理科の問題を 出してくる！ あいぼうを 答えのカードへ スワイプして たおそう。ボスを「ふつう」で たおすと、のろわれた精霊が なかまに なるよ。17の地方を こえた先には、ナゾーマの 手下が まつ 城が ある…！</p>
     <div class="mapsub" id="mapSub"></div>
   </div>
   <div id="mapClock"></div>
@@ -821,7 +890,7 @@ body.nightbattle .enemy .ename{background:#2b2560;color:#fff}
 <section id="scrPet" class="screen">
   <div class="pethead">
     <h2 class="pop">あいぼう <small style="font-size:13px" id="petCount"></small></h2>
-    <small>問題に 正解すると「ご飯🍚」がもらえるよ。好物は その相棒の地方でだけ 手に入る！</small>
+    <small>問題に 正解すると「ご飯🍚」がもらえるよ。好物は その相棒の地方で 手に入る（はじまりの相棒の 木の実は どの地方でも）。「こども」まで そだった 相棒は 2体で 合体できる！</small>
   </div>
   <div class="pgridtop" id="petGrid"></div>
   <div class="petstage" id="petStageBox"></div>
@@ -885,6 +954,11 @@ body.nightbattle .enemy .ename{background:#2b2560;color:#fff}
     <div class="setrow"><button class="sb-warn" onclick="ensureParent(eraseAll)">データを 消して 最初から</button></div>
   </div>
   <div class="setcard">
+    <h3>⚔️ 勇者の なまえ</h3>
+    <p>この なまえは、この端末の 保存の中だけに 入ります（ネットには 出ません）。</p>
+    <div class="setrow"><input id="setHeroName" maxlength="8" placeholder="なまえ（8文字まで）" class="setin"><button class="sb-main" onclick="changeHeroName()">かえる</button></div>
+  </div>
+  <div class="setcard">
     <h3>🔊 サウンド</h3>
     <p>正解の音や、進化のファンファーレを ならすか えらべます。</p>
     <div class="setrow"><button class="sb-main" id="sndBtn" onclick="toggleSnd()">サウンド：ON</button></div>
@@ -923,6 +997,23 @@ body.nightbattle .enemy .ename{background:#2b2560;color:#fff}
 <div class="modal" id="pickModal"><div class="pickbox" id="pickBox"></div></div>
 <!-- おかえり -->
 <div class="modal" id="welModal"><div class="welbox" id="welBox"></div></div>
+<!-- 勇者の なまえ（段階3） -->
+<div class="modal" id="nameModal"><div class="namebox2">
+  <h3 class="pop">勇者の なまえを 入れてね</h3>
+  <p>この なまえは、この端末の中だけに ほぞんされるよ。</p>
+  <input id="heroNameIn" maxlength="8" placeholder="なまえ（8文字まで）" onkeydown="if(event.key==='Enter')submitHeroName()">
+  <div class="row"><button class="ok" onclick="submitHeroName()">けってい</button></div>
+</div></div>
+<!-- お話（段階3） -->
+<div class="modal" id="storyModal"><div class="storybox" id="storyBox">
+  <div class="stimg" id="stImg"></div>
+  <div class="stwho" id="stWho"></div>
+  <p class="sttxt" id="stTxt"></p>
+  <button class="nextbtn show" id="stNext" onclick="storyNext()">つぎへ ▶</button>
+</div></div>
+<!-- 合体（段階3） -->
+<div class="modal" id="fuseModal"><div class="pickbox" id="fuseBox"></div></div>
+<div class="fusefx" id="fuseFx"></div>
 
 <!-- NAV -->
 <div class="nav">
@@ -1081,6 +1172,19 @@ const G4_CHAPTERS=[
  {id:'rousoku', no:34, title:'ろうそく', region:'ともしびの神殿', spirit:'tomorin', emoji:'🕯️', color:'#fff2dc', unit:'ろうそく（第37回）', cards:[], blocks:['lamp'], hue:'#c98a3a'}
 ];
 const GRADES={ g4:{ id:'g4', name:'4年', part:1, chapters:G4_CHAPTERS } };
+/* ボスの城（段階3）。forms＝形態ごとの問題（d＝難しさ、n＝問題の数）。fuse＝合体した相棒が主役でないと攻撃が通らない形態。
+   中ボスの城は自分の問題（G4Q.shiro1＝第19回の範囲）を持つ。ナゾーマ城は全章から出す（4年下の「きその定着」「特別問題」は、スキャンをもらったら G4Q.nazoma に足す） */
+const CASTLES=[
+ {id:'shiro1', castle:true, no:0, title:'中ボスの城', region:'はてなの城', boss:'hatenite', bossName:'ハテナイト', spirit:null, emoji:'🏰', color:'#eee4ff', hue:'#7a5cc0', cards:[], blocks:['ishi','tetsu','renga','yane','garasu'],
+   forms:[{d:'n',n:6},{d:'o',n:6}], unit:'第19回 きその定着(2)（第10〜18回の総復習）'},
+ {id:'nazoma', castle:true, no:0, title:'魔王の城', region:'ナゾーマ城', boss:'nazoma', bossName:'魔王ナゾーマ', spirit:null, emoji:'🏯', color:'#e6dcf2', hue:'#5a2a8a', cards:[], blocks:['ishi','tetsu','yoru','garasu'],
+   forms:[{d:'n',n:6},{d:'o',n:6},{d:'j',n:6,fuse:true}], unit:'34章すべてと、きその定着(3)(4)・特別問題(3)(4)'}
+];
+/* 称号（段階3） */
+const TITLES=[
+ {id:'hatena', name:'はてなの城の勇者', how:'ハテナイトを たおす'},
+ {id:'rika', name:'りかの勇者', how:'魔王ナゾーマを たおす'}
+];
 
 /* 相棒。skill.t = とくぎの種類（xp 経験値 / block ブロック / hint ヒント / erase カードを消す /
    food ご飯 / night 夜をおそく / guard コンボを守る / nightfoe 夜の敵をへらす）
@@ -1096,15 +1200,15 @@ const PARTNERS=[
    kuse:['ピョーン！ あし6本で ジャンプだ！','頭・むね・はら、おぼえた？']},
  {id:'sakurappi', ch:'haru', name:'さくらっぴ', skill:{t:'food',v:1,txt:'正解でご飯＋1'}, fav:{id:'sakuramochi',name:'さくらもち',icon:'🍡'}, col:['#ffc8da','#f08fb0','#fff3f7'], feat:'petal',
    kuse:['春の においが するね〜','桜前線、北へ しゅっぱつ！']},
- {id:'hinatan', ch:'taiyo', name:'ひなたん', skill:{t:'night',v:2,txt:'夜が来るのを2問おそくする（拠点ができたら）'}, fav:{id:'ohisamapan',name:'おひさまパン',icon:'🍞'}, col:['#ffd56b','#f0a530','#fff6d8'], feat:'sun',
+ {id:'hinatan', ch:'taiyo', name:'ひなたん', skill:{t:'night',v:2,txt:'夜が来るのを2問おそくする'}, fav:{id:'ohisamapan',name:'おひさまパン',icon:'🍞'}, col:['#ffd56b','#f0a530','#fff6d8'], feat:'sun',
    kuse:['東から のぼって 西に しずむよ！','ぽかぽか ぽかぽか〜']},
  {id:'micron', ch:'micro', name:'ミクロン', skill:{t:'erase',v:1,txt:'まちがいのカードを1枚消す（1ステージ1回）'}, fav:{id:'goma',name:'ごま',icon:'⚫'}, col:['#93dcd2','#4fb3a6','#e8fbf8'], feat:'lens',
    kuse:['小さな ものほど よく見るのだ。','まずは 低い倍率から！']},
  {id:'otomaru', ch:'oto', name:'おとまる', skill:{t:'guard',v:1,txt:'コンボが切れるのを1回守る'}, fav:{id:'suzunomi',name:'すずの実',icon:'🔔'}, col:['#cdbcff','#9a80f0','#f4efff'], feat:'note',
    kuse:['ドレミ〜♪ ふるえて 音が 出るんだ。','コンボは ぼくが まもるよ！']},
- {id:'pikarin', ch:'hikari', name:'ピカリン', skill:{t:'nightfoe',v:1,txt:'夜の敵を1体へらす（拠点ができたら）'}, fav:{id:'hikarikakera',name:'ひかりのかけら',icon:'✨'}, col:['#fff2a0','#e8c43a','#fffbe0'], feat:'prism',
+ {id:'pikarin', ch:'hikari', name:'ピカリン', skill:{t:'nightfoe',v:1,txt:'夜の敵を1体へらす'}, fav:{id:'hikarikakera',name:'ひかりのかけら',icon:'✨'}, col:['#fff2a0','#e8c43a','#fffbe0'], feat:'prism',
    kuse:['光は まっすぐ 進むよ！','ピカッ！']},
- {id:'tsukiusa', ch:'tsuki', name:'つきうさ', skill:{t:'nightfoe',v:1,txt:'夜の敵を1体へらす（拠点ができたら）'}, fav:{id:'tsukimidango',name:'月見だんご',icon:'🍡'}, col:['#c3cbff','#7d8de8','#f1f3ff'], feat:'rabbit',
+ {id:'tsukiusa', ch:'tsuki', name:'つきうさ', skill:{t:'nightfoe',v:1,txt:'夜の敵を1体へらす'}, fav:{id:'tsukimidango',name:'月見だんご',icon:'🍡'}, col:['#c3cbff','#7d8de8','#f1f3ff'], feat:'rabbit',
    kuse:['満月の夜は 元気 いっぱい！','三日月は 夕方の 西の空だよ。']},
  {id:'shizukun', ch:'mizu', name:'しずくん', skill:{t:'hint',v:1,txt:'ヒント＋1回'}, fav:{id:'korikakera',name:'こおりのかけら',icon:'🧊'}, col:['#a8dcff','#5fb1ea','#eaf7ff'], feat:'drop',
    kuse:['0℃で こおり、100℃で ふっとう！','ぽちゃん。']},
@@ -1118,7 +1222,7 @@ const PARTNERS=[
    kuse:['ドキドキ！ 運動すると はやくなるよ！','さんそ たっぷり すいこもう！']},
  {id:'tsururin', ch:'hechima', name:'つるりん', skill:{t:'block',v:1,txt:'正解でブロック＋1'}, fav:{id:'hechimanomi',name:'ヘチマの実',icon:'🥒'}, col:['#cbe683','#95c040','#f6fbe6'], feat:'vine',
    kuse:['まきひげで くるくる〜','め花が 実に なるんだよ。']},
- {id:'hotarun', ch:'natsu', name:'ほたるん', skill:{t:'nightfoe',v:1,txt:'夜の敵を1体へらす（拠点ができたら）'}, fav:{id:'yorutsuyu',name:'夜つゆ',icon:'💧'}, col:['#9db37a','#62794a','#eef4e4'], feat:'firefly',
+ {id:'hotarun', ch:'natsu', name:'ほたるん', skill:{t:'nightfoe',v:1,txt:'夜の敵を1体へらす'}, fav:{id:'yorutsuyu',name:'夜つゆ',icon:'💧'}, col:['#9db37a','#62794a','#eef4e4'], feat:'firefly',
    kuse:['夏の夜は まかせて！','ベガ、アルタイル、デネブ！']},
  {id:'kamadon', ch:'mukashi', name:'かまどん', skill:{t:'food',v:1,txt:'正解でご飯＋1'}, fav:{id:'onigiri',name:'おにぎり',icon:'🍙'}, col:['#e0a878','#a86c3c','#fbefe3'], feat:'flame',
    kuse:['空気が ないと 火は もえないぞ。','昔の くふうは すごいんだ。']}
@@ -1468,6 +1572,59 @@ mukashi:[
 ]
 });
 
+/* ---- 中ボスの城（はてなの城）：第19回 きその定着(2)（第10〜18回の総復習）の範囲から作った問題 ----
+   問題集の文はそのまま使わず、数や言い回しを変えて作り直した。a[0] が正解。
+   ふつう（第1形態）18問・鬼（第2形態）18問。1回の挑戦で それぞれ6問ずつ出る */
+Object.assign(G4Q, {
+shiro1:[
+/* 太陽の動き（第10回） */
+{id:'g4-shiro1-001',d:'n',q:'日の出の 時こくは、太陽の どこが 地平線に 重なった とき？',a:['上のはし','中心','下のはし','太陽ぜんぶが出たとき'],h:'太陽が ほんの少しでも 顔を 出したら、もう 日の出だよ。',e:'日の出・日の入りは、太陽の上のはしが地平線に重なったときの時こく。'},
+{id:'g4-shiro1-002',d:'n',q:'太陽が 南中した とき、ぼうの かげは どちらに のびる？',a:['真北','真南','真東','真西'],h:'かげは、いつも 太陽の 反対がわに できるよ。',e:'南中した太陽は真南にあるので、かげは真北にのびる。'},
+{id:'g4-shiro1-003',d:'o',q:'日の出が 5時10分、日の入りが 18時50分。昼の 長さは？',a:['13時間40分','12時間40分','14時間20分','11時間20分'],h:'日の入りの 時こくから、日の出の 時こくを ひこう。',e:'18時50分−5時10分＝13時間40分。'},
+{id:'g4-shiro1-004',d:'o',q:'南中した ときの かげが、1年で いちばん 短い 日は？',a:['夏至の日','冬至の日','春分の日','秋分の日'],h:'太陽が いちばん 高く のぼる 季節は いつかな？',e:'夏至の日は南中高度がいちばん高いので、南中のときのかげがいちばん短い。'},
+/* 月の動き（第11回） */
+{id:'g4-shiro1-005',d:'n',q:'月の 表面に ある、まるい くぼ地を 何と いう？',a:['クレーター','さきゅう','かこう湖','どうくつ'],h:'いん石が ぶつかって できたと 考えられて いるよ。',e:'月の表面の、まるくくぼんだ地形をクレーターという。'},
+{id:'g4-shiro1-006',d:'n',q:'満月が 東の 空から のぼって くるのは 何時ごろ？',a:['夕方の6時ごろ','朝の6時ごろ','昼の12時ごろ','夜中の0時ごろ'],h:'満月は、太陽と 反対の 方向に あるよ。太陽が しずむ ころを 考えよう。',e:'満月は夕方6時ごろ東からのぼり、真夜中に南中し、朝6時ごろ西にしずむ。'},
+{id:'g4-shiro1-007',d:'o',q:'月の 形が 日に よって ちがって 見える わけは？',a:['光る部分の見え方が変わる','月の大きさが変わる','雲が月をかくす','月が自分で光を出す'],h:'月は 自分では 光らないよ。何の 光を はね返して いるかな？',e:'月は太陽の光をはね返して光る。月と太陽の位置関係が変わるので、光って見える部分の形が変わる。'},
+{id:'g4-shiro1-008',d:'o',q:'日の入りの ころ、上げんの月が 見える 方角は？',a:['南','東','西','北'],h:'上げんの月は、夕方には 空の 高い ところに 見えるよ。',e:'上げんの月は、日の入りのころ南の空に見え、真夜中ごろ西にしずむ。'},
+/* 水・氷・水じょう気（第12回） */
+{id:'g4-shiro1-009',d:'n',q:'水が ふっとうする ときの 温度は、およそ 何℃？',a:['100℃','0℃','50℃','80℃'],h:'水が こおる 温度とは ぎゃくに、ずっと 高い 温度だよ。',e:'水は約100℃でふっとうする。ふっとうしているあいだ、温度はほとんど変わらない。'},
+{id:'g4-shiro1-010',d:'n',q:'ふっとうしている 水の 中から 出る 大きな あわは 何？',a:['水じょう気','空気','酸素','水素'],h:'水が すがたを かえて、気体に なった ものだよ。',e:'ふっとうしている水の中から出る大きなあわは、水が気体になった水じょう気。'},
+{id:'g4-shiro1-011',d:'o',q:'やかんの 口から 出る 白い ゆげの 正体は？',a:['小さな水のつぶ','水じょう気','けむり','空気のあわ'],h:'水じょう気は 目に 見えないよ。白く 見えるのは 何かな？',e:'ゆげは、水じょう気が冷やされてできた小さな水のつぶ（えき体）。'},
+{id:'g4-shiro1-012',d:'o',q:'水を 熱する とき、ふっとう石を 入れる わけは？',a:['急なふっとうをふせぐ','早くこおらせる','水の量をふやす','においをつける'],h:'水が とつぜん はげしく わき立つと あぶないね。',e:'ふっとう石は、水がとつぜんはげしくふっとうする（とっぷつ）のをふせぐ。'},
+/* 空気と水（第13回） */
+{id:'g4-shiro1-013',d:'n',q:'注しゃ器に 空気を とじこめ ピストンを おすと、空気の 体積は？',a:['小さくなる','大きくなる','変わらない','なくなる'],h:'空気は、おしちぢめる ことが できるかな？',e:'とじこめた空気は、おすと体積が小さくなる。'},
+{id:'g4-shiro1-014',d:'n',q:'注しゃ器に 水を とじこめ ピストンを おすと、水の 体積は？',a:['変わらない','小さくなる','大きくなる','半分になる'],h:'水は、空気と ちがう せいしつを 持って いるよ。',e:'とじこめた水は、おしても体積が変わらない。'},
+{id:'g4-shiro1-015',d:'o',q:'とじこめた 空気を おせば おすほど、手ごたえは？',a:['大きくなる','小さくなる','変わらない','なくなる'],h:'ちぢめられた 空気が、もとに もどろうとする 力を 考えよう。',e:'空気はおしちぢめられるほど、もとにもどろうとしておし返す力が大きくなる。'},
+{id:'g4-shiro1-016',d:'o',q:'空気でっぽうで 前玉が とぶのは、何の 力？',a:['ちぢんだ空気がおし返す力','おしぼうが直接おす力','水がおす力','玉の重さ'],h:'前玉と 後玉の あいだに、何が とじこめられて いるかな？',e:'おしちぢめられた空気が、もとにもどろうとして前玉をおし出す。'},
+/* 日なたと日かげ（第14回） */
+{id:'g4-shiro1-017',d:'n',q:'太陽が 南東の 空に ある とき、かげが できる 方角は？',a:['北西','南西','北東','南東'],h:'かげは 太陽の 反対がわ。南東の 反対の 方角は？',e:'かげは太陽の反対がわにできるので、北西にできる。'},
+{id:'g4-shiro1-018',d:'n',q:'1日の うちで、かげが いちばん 短く なるのは？',a:['正午ごろ','日の出ごろ','日の入りごろ','夕方の5時ごろ'],h:'太陽が いちばん 高い ところに 来るのは いつかな？',e:'太陽が南中する正午ごろ、かげはいちばん短くなる。'},
+{id:'g4-shiro1-019',d:'o',q:'はなれて 立つ 2人の かげ。頭の かげどうしの 間かくは？',a:['足もとと同じくらい','頭のほうがせまい','頭のほうが広い','かげどうしが交わる'],h:'太陽の 光は、ほぼ へいこうに とどくよ。',e:'太陽の光はほぼ平行に進むので、2人のかげも平行になり、間かくはほぼ同じ。'},
+{id:'g4-shiro1-020',d:'o',q:'晴れた 日、日なたの 地面の 温度が いちばん 高く なるのは？',a:['午後1時ごろ','午前6時ごろ','午前9時ごろ','夕方の6時ごろ'],h:'太陽が 南中してから、少し あとだよ。',e:'地面は日光であたたまるのに時間がかかるので、南中より少しおくれた午後1時ごろいちばん高くなる。'},
+/* 運動とからだ（第15回） */
+{id:'g4-shiro1-021',d:'n',q:'こきゅうで、空気から 体に 取り入れる 気体は？',a:['酸素','二酸化炭素','ちっ素','水素'],h:'ものが もえる ときにも 使われる 気体だよ。',e:'こきゅうでは酸素を取り入れ、二酸化炭素を出す。'},
+{id:'g4-shiro1-022',d:'n',q:'はく息を 石灰水に 通すと、石灰水は どうなる？',a:['白くにごる','青くなる','赤くなる','何も変わらない'],h:'はく息には、すう息より 多く ふくまれる 気体が あるよ。',e:'はく息には二酸化炭素が多くふくまれるので、石灰水が白くにごる。'},
+{id:'g4-shiro1-023',d:'o',q:'15秒間に 脈が 20回。1分間では 何回？',a:['80回','60回','40回','100回'],h:'1分は、15秒の 何倍かな？',e:'1分（60秒）は15秒の4倍なので、20×4＝80回。'},
+{id:'g4-shiro1-024',d:'o',q:'食べ物から とり入れた 養分を、いちじ たくわえる 臓器は？',a:['かん臓','心臓','肺','じん臓'],h:'おなかの 右上に ある、大きな 臓器だよ。',e:'小腸で吸収された養分は、かん臓にたくわえられる。'},
+/* ヘチマの成長（第16回） */
+{id:'g4-shiro1-025',d:'n',q:'ヘチマの たねを まく 時期は？',a:['4〜5月','8〜9月','10〜11月','12〜1月'],h:'あたたかく なり はじめる 春だよ。',e:'ヘチマは、春の4〜5月ごろにたねをまく。'},
+{id:'g4-shiro1-026',d:'n',q:'ヘチマの め花と お花。実に なるのは どちら？',a:['め花','お花','どちらもなる','どちらもならない'],h:'花の 下に、小さな ふくらみが ある ほうの 花だよ。',e:'め花の根もとの小さなふくらみが、受粉すると大きくなって実になる。'},
+{id:'g4-shiro1-027',d:'o',q:'まきひげの まき方が、とちゅうで 反対に なって いる わけは？',a:['ばねになり切れにくい','早くかれるため','花をさかせるため','水をためるため'],h:'風で つるが ゆれた ときの ことを 考えよう。',e:'まき方が反対になることで、ばねのようにのびちぢみし、風でゆれても切れにくい。'},
+{id:'g4-shiro1-028',d:'o',q:'ヘチマと 同じ なかまの 植物は？',a:['キュウリ','アブラナ','トマト','イネ'],h:'実の 形や、め花と お花が さく ことを 思い出そう。',e:'ヘチマはウリのなかま。キュウリやカボチャも同じなかまで、め花とお花がさく。'},
+/* 夏の生き物と星（第17回） */
+{id:'g4-shiro1-029',d:'n',q:'夕方に 花が ひらく 植物は？',a:['オシロイバナ','アサガオ','ヒマワリ','チューリップ'],h:'黒い たねの 中に、白い こなが 入って いる 花だよ。',e:'オシロイバナは夕方に花がひらき、次の日の朝にしぼむ。'},
+{id:'g4-shiro1-030',d:'n',q:'ナナホシテントウの えさは？',a:['アブラムシ','花のみつ','木のしる','かれ葉'],h:'植物の しるを すう、小さな 虫だよ。',e:'ナナホシテントウは、よう虫も成虫もアブラムシを食べる。'},
+{id:'g4-shiro1-031',d:'o',q:'七夕の おりひめ星は どの 星？',a:['ベガ','アルタイル','デネブ','アンタレス'],h:'こと座の 1等星だよ。',e:'おりひめ星はこと座のベガ、ひこ星はわし座のアルタイル。'},
+{id:'g4-shiro1-032',d:'o',q:'夏の 夜、南の 低い 空に 見える S字形の 星ざは？',a:['さそり座','はくちょう座','カシオペヤ座','こと座'],h:'赤い 1等星が ある 星ざだよ。',e:'さそり座はS字の形で、赤い1等星アンタレスがある。'},
+/* 昔のくらし（第18回） */
+{id:'g4-shiro1-033',d:'n',q:'打ち水を すると すずしく なる わけは？',a:['水がじょう発し熱をうばう','水が光をはね返す','地面がかたくなる','風がふかなくなる'],h:'まいた 水は、やがて 地面から 消えて いくね。',e:'水がじょう発するときにまわりの熱をうばうので、すずしくなる。'},
+{id:'g4-shiro1-034',d:'n',q:'水分を へらして、くさりにくく した 食べ物は？',a:['ほしがき','なっとう','とうふ','ぎゅうにゅう'],h:'日に 当てて、かわかして 作るよ。',e:'ほしがきやするめは、水分をへらして、くさりにくくしている。'},
+{id:'g4-shiro1-035',d:'o',q:'かやぶき屋根の よい ところは？',a:['熱を伝えにくい','火にとても強い','音をよく伝える','雨水をよく通す'],h:'かやの あいだには、空気が たくさん ふくまれて いるよ。',e:'かやのあいだの空気が熱を伝えにくくするので、夏はすずしく、冬はあたたかい。'},
+{id:'g4-shiro1-036',d:'o',q:'打ち水と 同じ わけで 起こる ことは？',a:['アルコールがひんやりする','鉄が日なたで熱くなる','氷が水にうかぶ','風船が上にあがる'],h:'えき体が じょう発する ときの ことだよ。',e:'はだにぬったアルコールがじょう発するとき、熱をうばうのでひんやりする。'}
+]
+});
+
 const PET_STAGES=[
   {need:0,    name:'たまご',     st:'？？？'},
   {need:60,   name:'ひびわれたまご', st:'もうすぐ うまれる…！'},
@@ -1704,13 +1861,216 @@ function accessoriesSVG(stg,wear){
   }
   return {front:front, back:back};
 }
+/* ================= きせかえ（段階3で65種を足して100種） =================
+   今の35種（v6から引き継ぎ）はそのまま。どの相棒にも着せられ、相棒ごとに そうびを覚える。
+   絵はすべて自作のSVG（accSVG が、今までの accessoriesSVG と 新しい acc2SVG を重ねる） */
+function nonMedalCards(){ return Object.keys(S.cards||{}).filter(k=>!k.startsWith('m_')).length; }
+function ultCount(){ return Object.keys(S.partners).filter(id=>(S.partners[id]||{}).ultDone).length; }
+function grownCount(st){ return Object.keys(S.partners).filter(id=>stageFromG((S.partners[id]||{}).g||0)>=st).length; }
+function modeStar3(k){ return playableChapters().filter(c=>chRec(c.id)[k]>=3).length; }
+function castleWins(id){ return ((S.castle||{})[id]||{}).w||0; }
+const ITEMS2=[
+  /* ---- ぼうし ---- */
+  {id:'tophat', slot:'head', name:'シルクハット', icon:'🎩', price:60},
+  {id:'beret', slot:'head', name:'ベレーぼう', icon:'🟥', price:40},
+  {id:'chef', slot:'head', name:'コックぼうし', icon:'🍳', condTxt:'ご飯を 合わせて100回 あげる', cond:()=>S.stats.feed>=100},
+  {id:'tiara', slot:'head', name:'ティアラ', icon:'💎', condTxt:'精霊を 10体 なかまにする', cond:()=>joinedList().length>=11},
+  {id:'leafhat', slot:'head', name:'はっぱのぼうし', icon:'🍃', price:30},
+  {id:'kinoko', slot:'head', name:'キノコぼうし', icon:'🍄', price:45},
+  {id:'halo', slot:'head', name:'天使のわっか', icon:'😇', condTxt:'相棒が 2体 アルティメットになる', cond:()=>ultCount()>=2},
+  {id:'unicorn', slot:'head', name:'ユニコーンのツノ', icon:'🦄', condTxt:'★を 45こ あつめる', cond:()=>totalStars()>=45},
+  {id:'kabuto', slot:'head', name:'ハテナイトのかぶと', icon:'🪖', condTxt:'はてなの城で ハテナイトを たおす', cond:()=>castleWins('shiro1')>=1},
+  {id:'hakase', slot:'head', name:'はかせぼうし', icon:'🎓', condTxt:'250問に 正解する', cond:()=>solvedCount()>=250},
+  {id:'knit', slot:'head', name:'ニットぼう', icon:'🧶', price:35},
+  {id:'kumamimi', slot:'head', name:'くまみみ', icon:'🐻', price:40},
+  {id:'pirate', slot:'head', name:'かいぞくぼうし', icon:'🏴‍☠️', condTxt:'コンボ20を 出す', cond:()=>(S.bestComboEver||0)>=20},
+  /* ---- かお ---- */
+  {id:'maru', slot:'face', name:'まるメガネ', icon:'🤓', price:30},
+  {id:'heartgl', slot:'face', name:'ハートのメガネ', icon:'💕', price:45},
+  {id:'stargl', slot:'face', name:'ほしのメガネ', icon:'🌟', condTxt:'★を 20こ あつめる', cond:()=>totalStars()>=20},
+  {id:'monocle', slot:'face', name:'モノクル', icon:'🧐', condTxt:'カードを 30しゅるい あつめる', cond:()=>nonMedalCards()>=30},
+  {id:'patch', slot:'face', name:'かいぞくのがんたい', icon:'🏴', price:35},
+  {id:'goggle', slot:'face', name:'ゴーグル', icon:'🥽', condTxt:'夜を 5回 守りきる', cond:()=>(S.nights||0)>=5},
+  {id:'whisker', slot:'face', name:'ねこのヒゲ', icon:'🐈', price:25},
+  {id:'rednose', slot:'face', name:'赤いはな', icon:'🔴', price:25},
+  {id:'kirahoho', slot:'face', name:'キラキラほっぺ', icon:'✴️', condTxt:'ゲームの 10日目に なる', cond:()=>(S.day||1)>=10},
+  {id:'bandaid', slot:'face', name:'ばんそうこう', icon:'🩹', price:20},
+  {id:'paint', slot:'face', name:'ほっぺのペイント', icon:'🎨', condTxt:'拠点に ブロックを 30こ おく', cond:()=>Object.keys(S.base.cells||{}).length>=30},
+  {id:'mask2', slot:'face', name:'ぶとうかいのマスク', icon:'🎭', condTxt:'相棒を 合体させる', cond:()=>S.stats.fuse>=1},
+  {id:'curlhige', slot:'face', name:'くるりんヒゲ', icon:'👨', price:40},
+  /* ---- からだ ---- */
+  {id:'bowtie', slot:'body', name:'ちょうネクタイ', icon:'🤵', price:35},
+  {id:'pearl', slot:'body', name:'しんじゅのネックレス', icon:'📿', condTxt:'精霊を 15体 なかまにする', cond:()=>joinedList().length>=16},
+  {id:'goldmedal', slot:'body', name:'きんメダル', icon:'🥇', condTxt:'ぜんぶの章で ★3を とる', cond:()=>playableChapters().length>0 && playableChapters().every(c=>chStars(c.id)>=3)},
+  {id:'apron', slot:'body', name:'エプロン', icon:'🧑‍🍳', price:40},
+  {id:'sash', slot:'body', name:'勇者のたすき', icon:'🎌', condTxt:'章を 8つ クリア', cond:()=>clearedCount()>=8},
+  {id:'armor', slot:'body', name:'てつのよろい', icon:'🛡️', condTxt:'じしゃくと 昔のくらしの章で ★3', cond:()=>chStars('jishaku')>=3 && chStars('mukashi')>=3},
+  {id:'bluecape', slot:'body', name:'あおいマント', icon:'🔵', price:50},
+  {id:'starcape', slot:'body', name:'夜空のマント', icon:'🌌', condTxt:'夜を 10回 守りきる', cond:()=>(S.nights||0)>=10},
+  {id:'lei', slot:'body', name:'花のレイ', icon:'🌺', condTxt:'拠点に 花を 20こ おく', cond:()=>placedCount('hana')>=20},
+  {id:'shimascarf', slot:'body', name:'しましまマフラー', icon:'🧣', price:40},
+  {id:'vest', slot:'body', name:'たんけんベスト', icon:'🦺', condTxt:'拠点を いちばん 広くする', cond:()=>baseSize().e>=8},
+  {id:'angel', slot:'body', name:'天使のはね', icon:'🕊️', condTxt:'相棒を 3体「おとな」まで そだてる', cond:()=>grownCount(4)>=3},
+  {id:'bellcollar', slot:'body', name:'すずの首わ', icon:'🔔', price:30},
+  /* ---- て ---- */
+  {id:'sword', slot:'hand', name:'木のけん', icon:'🗡️', price:40},
+  {id:'shield', slot:'hand', name:'勇者のたて', icon:'🛡', condTxt:'ステージを 30回 クリア', cond:()=>S.stats.clear>=30},
+  {id:'loupe', slot:'hand', name:'むしめがね', icon:'🔍', condTxt:'けんびきょうの章で ★3', cond:()=>chStars('micro')>=3},
+  {id:'flask', slot:'hand', name:'フラスコ', icon:'⚗️', condTxt:'水のすがたの章で ★3', cond:()=>chStars('mizu')>=3},
+  {id:'umagnet', slot:'hand', name:'U字じしゃく', icon:'🧲', condTxt:'じしゃくの章で ★3', cond:()=>chStars('jishaku')>=3},
+  {id:'umbrella', slot:'hand', name:'かさ', icon:'☂️', price:45},
+  {id:'chochin', slot:'hand', name:'ちょうちん', icon:'🏮', condTxt:'昔のくらしの章で ★3', cond:()=>chStars('mukashi')>=3},
+  {id:'uchiwa', slot:'hand', name:'うちわ', icon:'🎐', price:30},
+  {id:'compass2', slot:'hand', name:'ほういじしん', icon:'🧭', condTxt:'カード「ほういじしん」を 見つける', cond:()=>!!S.cards.compass},
+  {id:'telescope', slot:'hand', name:'ぼうえんきょう', icon:'🔭', condTxt:'月の章で ★3', cond:()=>chStars('tsuki')>=3},
+  {id:'pinwheel', slot:'hand', name:'かざぐるま', icon:'🌀', price:35},
+  {id:'trumpet', slot:'hand', name:'ラッパ', icon:'🎺', condTxt:'音の章で ★3', cond:()=>chStars('oto')>=3},
+  {id:'starwand', slot:'hand', name:'ほしのステッキ', icon:'⭐', condTxt:'ハテナイトを 3回 たおす', cond:()=>castleWins('shiro1')>=3},
+  /* ---- オーラ ---- */
+  {id:'snow', slot:'aura', name:'ゆきのオーラ', icon:'❄️', price:50},
+  {id:'fire', slot:'aura', name:'ほのおのオーラ', icon:'🔥', condTxt:'コンボ25を 出す', cond:()=>(S.bestComboEver||0)>=25},
+  {id:'thunder', slot:'aura', name:'かみなりオーラ', icon:'⚡', condTxt:'鬼で ★3を 10章 とる', cond:()=>modeStar3('o')>=10},
+  {id:'sakuraaura', slot:'aura', name:'さくらのオーラ', icon:'🌸', condTxt:'春のいきものの章で ★3', cond:()=>chStars('haru')>=3},
+  {id:'moonaura', slot:'aura', name:'月のオーラ', icon:'🌙', condTxt:'夜を 20回 守りきる', cond:()=>(S.nights||0)>=20},
+  {id:'rainbowaura', slot:'aura', name:'にじのオーラ', icon:'🌈', condTxt:'全部モードで ★3を 5章 とる', cond:()=>modeStar3('a')>=5},
+  {id:'shooting', slot:'aura', name:'ながれぼしオーラ', icon:'🌠', condTxt:'城の問題も 入れて 300問に 正解', cond:()=>solvedCount()>=300},
+  {id:'drops', slot:'aura', name:'しずくのオーラ', icon:'💧', price:40},
+  {id:'chocho', slot:'aura', name:'ちょうちょオーラ', icon:'🦋', condTxt:'モンシロチョウの章で ★3', cond:()=>chStars('chou')>=3},
+  {id:'hotaru', slot:'aura', name:'ほたるのオーラ', icon:'💡', condTxt:'夏の章で ★3', cond:()=>chStars('natsu')>=3},
+  {id:'gears', slot:'aura', name:'はぐるまオーラ', icon:'⚙️', price:55},
+  {id:'hatenaaura', slot:'aura', name:'はてなオーラ', icon:'❓', condTxt:'ハテナイトを 2回 たおす', cond:()=>castleWins('shiro1')>=2},
+  {id:'goldaura', slot:'aura', name:'おうごんのオーラ', icon:'🏆', condTxt:'はじまりの相棒が アルティメットになる', cond:()=>!!(S.partners.rio && S.partners.rio.ultDone)}
+];
+ITEMS.push(...ITEMS2);
+
+/* 体の大きさに合わせた位置（accessoriesSVG と同じ決め方） */
+function accGeo(stg){
+  let hTop, eyY, eR, bcy;
+  if(stg<=1){ hTop=24; eyY=56; eR=32; bcy=66; }
+  else { const r2=(stg===2?26:stg===3?32:stg>=6?38:36); const cy2=112-r2; hTop=cy2-r2; eyY=cy2-r2*0.15; eR=r2; bcy=cy2; }
+  return {hTop:hTop, eyY:eyY, eR:eR, bcy:bcy, L:60-eR*0.38, R:60+eR*0.38};
+}
+function accSVG(stg,wear){ const a=accessoriesSVG(stg,wear), b=acc2SVG(stg,wear||{}); return {back:b.back+a.back, front:a.front+b.front}; }
+function starPath(x,y,r,fill,stroke){ let d=''; for(let i=0;i<10;i++){ const rr=i%2?r*0.45:r, a=-Math.PI/2+i*Math.PI/5; d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1)+' '; }
+  return '<path d="'+d+'Z" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'" stroke-width="1.5"':'')+'/>'; }
+function acc2SVG(stg,w){
+  const G=accGeo(stg), hTop=G.hTop, eyY=G.eyY, eR=G.eR, bcy=G.bcy, L=G.L, R=G.R;
+  let back='', front='';
+  const f=v=>(+v).toFixed(1);
+  /* ===== オーラ（いちばん後ろ） ===== */
+  const ring=[[22,40],[97,30],[18,84],[101,80],[84,14],[36,16]];
+  const A=w.aura;
+  if(A==='snow') ring.forEach(([x,y],i)=>{ const r=3+(i%3); back+='<g stroke="#9fd6f5" stroke-width="1.6" stroke-linecap="round"><line x1="'+(x-r)+'" y1="'+y+'" x2="'+(x+r)+'" y2="'+y+'"/><line x1="'+f(x-r*0.5)+'" y1="'+f(y-r*0.87)+'" x2="'+f(x+r*0.5)+'" y2="'+f(y+r*0.87)+'"/><line x1="'+f(x-r*0.5)+'" y1="'+f(y+r*0.87)+'" x2="'+f(x+r*0.5)+'" y2="'+f(y-r*0.87)+'"/></g>'; });
+  if(A==='fire') ring.slice(0,5).forEach(([x,y],i)=>{ const s=0.8+(i%3)*0.2; back+='<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 7 C-6 4 -5 -3 0 -9 C1 -4 6 -2 5 3 C4 6 2 7 0 7 Z" fill="#ff7a2f"/><path transform="translate('+x+' '+(y+1)+') scale('+(s*0.55)+')" d="M0 7 C-6 4 -5 -3 0 -9 C1 -4 6 -2 5 3 C4 6 2 7 0 7 Z" fill="#ffd23d"/>'; });
+  if(A==='thunder') [[22,38],[98,30],[16,84],[102,78]].forEach(([x,y])=>{ back+='<path d="M'+(x+2)+' '+(y-9)+' l-6 9 h5 l-3 9 l8 -11 h-5 l3 -7 z" fill="#ffd23d" stroke="#d89a00" stroke-width="1"/>'; });
+  if(A==='sakuraaura') ring.forEach(([x,y],i)=>{ back+='<path transform="rotate('+(i*47)+' '+x+' '+y+')" d="M'+x+' '+(y-4)+' q4 0 4 4 q0 4 -4 5 q-4 -1 -4 -5 q0 -4 4 -4 z" fill="#ffb3cf" stroke="#f08fb0" stroke-width="0.8"/>'; });
+  if(A==='moonaura') [[22,40],[97,30],[18,84],[101,80],[84,14]].forEach(([x,y],i)=>{ const r=4+(i%2)*1.5; back+='<path d="M'+x+' '+(y-r)+' a'+r+' '+r+' 0 1 0 0 '+(2*r)+' a'+(r*0.75)+' '+(r*0.75)+' 0 1 1 0 '+(-2*r)+' z" fill="#ffe27a"/>'; });
+  if(A==='rainbowaura') ['#ff5d8f','#ffc220','#34b35a','#4aa8ff','#7c5cff'].forEach((c,i)=>{ const rr=58-i*4; back+='<path d="M'+(60-rr)+' 100 a'+rr+' '+rr+' 0 0 1 '+(2*rr)+' 0" fill="none" stroke="'+c+'" stroke-width="3.5" opacity=".75"/>'; });
+  if(A==='shooting') [[24,30],[96,22],[104,70]].forEach(([x,y])=>{ back+='<line x1="'+(x-14)+'" y1="'+(y+8)+'" x2="'+x+'" y2="'+y+'" stroke="#ffe27a" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>'+starPath(x,y,4.5,'#ffd23d'); });
+  if(A==='drops') ring.forEach(([x,y],i)=>{ const s=0.7+(i%3)*0.2; back+='<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 -7 C4 -1 6 2 6 4 A6 6 0 0 1 -6 4 C-6 2 -4 -1 0 -7 Z" fill="#7cc8f2" stroke="#4aa5dc" stroke-width="1"/>'; });
+  if(A==='chocho') [[22,38],[98,28],[100,82]].forEach(([x,y],i)=>{ const c=['#ffe27a','#ffb3cf','#9fd6f5'][i]; back+='<ellipse cx="'+(x-4)+'" cy="'+y+'" rx="4.5" ry="3.5" fill="'+c+'" stroke="#8a6a3a" stroke-width="0.8"/><ellipse cx="'+(x+4)+'" cy="'+y+'" rx="4.5" ry="3.5" fill="'+c+'" stroke="#8a6a3a" stroke-width="0.8"/><line x1="'+x+'" y1="'+(y-4)+'" x2="'+x+'" y2="'+(y+4)+'" stroke="#5a4a2a" stroke-width="1.6"/>'; });
+  if(A==='hotaru') ring.forEach(([x,y])=>{ back+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#eaff7a" opacity=".35"/><circle cx="'+x+'" cy="'+y+'" r="2" fill="#d8ff3a"/>'; });
+  if(A==='gears') [[22,40,7],[98,30,6],[100,82,8]].forEach(([x,y,r])=>{ let t=''; for(let i=0;i<8;i++){ const a=i*Math.PI/4; t+='<rect x="'+f(x+Math.cos(a)*r-1.6)+'" y="'+f(y+Math.sin(a)*r-1.6)+'" width="3.2" height="3.2" fill="#9aa6b8"/>'; } back+=t+'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#b8c2d0" stroke="#7d8a9e" stroke-width="1.5"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.35)+'" fill="#eef2f7"/>'; });
+  if(A==='hatenaaura') [[20,40],[98,30],[16,86],[102,80]].forEach(([x,y],i)=>{ back+='<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="'+(13+(i%2)*3)+'" font-weight="900" fill="#9a6ae0" opacity=".85">？</text>'; });
+  if(A==='goldaura'){ for(let i=0;i<12;i++){ const a=i*Math.PI/6; back+='<line x1="'+f(60+Math.cos(a)*44)+'" y1="'+f(bcy+Math.sin(a)*44)+'" x2="'+f(60+Math.cos(a)*56)+'" y2="'+f(bcy+Math.sin(a)*56)+'" stroke="#ffd23d" stroke-width="4" stroke-linecap="round" opacity=".8"/>'; } back='<circle cx="60" cy="'+bcy+'" r="50" fill="#fff3c4" opacity=".5"/>'+back; }
+  /* ===== からだ ===== */
+  const B=w.body, ny=eyY+eR*0.55;
+  if(stg>=2){
+    if(B==='bluecape') back+='<path d="M'+f(60-eR*0.85)+' '+f(eyY+eR*0.3)+' q -14 '+f(eR*1.1)+' -6 '+f(eR*1.45)+' L 60 '+f(bcy+eR+2)+' L '+f(60+eR*0.9)+' '+f(eyY+eR*0.3+eR*1.3)+' q 10 -'+f(eR*0.6)+' 4 -'+f(eR*1.0)+' z" fill="#3f7fe0" opacity=".95"/>';
+    if(B==='starcape'){ back+='<path d="M'+f(60-eR*0.9)+' '+f(eyY+eR*0.3)+' q -15 '+f(eR*1.15)+' -6 '+f(eR*1.5)+' L 60 '+f(bcy+eR+3)+' L '+f(60+eR*0.95)+' '+f(eyY+eR*0.3+eR*1.35)+' q 11 -'+f(eR*0.65)+' 4 -'+f(eR*1.05)+' z" fill="#262a66"/>';
+      [[-0.95,0.6],[0.98,0.4],[-0.7,1.05],[1.02,1.0]].forEach(([dx,dy])=>{ back+=starPath(60+dx*eR,eyY+eR*dy,2.6,'#ffe27a'); }); }
+    if(B==='angel'){ const wing=sx=>'<path d="M'+f(60+sx*eR*0.6)+' '+f(bcy-4)+' q'+(sx*22)+' -18 '+(sx*26)+' 2 q'+(-sx*6)+' 4 '+(-sx*10)+' 3 q'+(-sx*2)+' 6 '+(-sx*8)+' 5 q'+(-sx*4)+' 4 '+(-sx*8)+' 0 z" fill="#ffffff" stroke="#cfd8e3" stroke-width="1.5"/>'; back+=wing(-1)+wing(1); }
+    if(B==='vest') front+='<path d="M'+f(60-eR*0.62)+' '+f(ny)+' q -4 '+f(eR*0.5)+' 2 '+f(eR*0.8)+' l '+f(eR*0.35)+' 0 l 0 -'+f(eR*0.8)+' z" fill="#c8a86a" stroke="#8a6a3a" stroke-width="1.5"/>'+
+      '<path d="M'+f(60+eR*0.62)+' '+f(ny)+' q 4 '+f(eR*0.5)+' -2 '+f(eR*0.8)+' l -'+f(eR*0.35)+' 0 l 0 -'+f(eR*0.8)+' z" fill="#c8a86a" stroke="#8a6a3a" stroke-width="1.5"/>'+
+      '<rect x="'+f(60-eR*0.55)+'" y="'+f(ny+eR*0.35)+'" width="'+f(eR*0.22)+'" height="'+f(eR*0.18)+'" rx="1.5" fill="#a8884a"/><rect x="'+f(60+eR*0.33)+'" y="'+f(ny+eR*0.35)+'" width="'+f(eR*0.22)+'" height="'+f(eR*0.18)+'" rx="1.5" fill="#a8884a"/>';
+    if(B==='apron') front+='<path d="M'+f(60-eR*0.4)+' '+f(ny)+' h'+f(eR*0.8)+' l '+f(eR*0.12)+' '+f(eR*0.8)+' q -'+f(eR*0.52)+' '+f(eR*0.14)+' -'+f(eR*1.04)+' 0 z" fill="#ffffff" stroke="#f08fb0" stroke-width="2"/>'+
+      '<rect x="'+f(60-eR*0.18)+'" y="'+f(ny+eR*0.3)+'" width="'+f(eR*0.36)+'" height="'+f(eR*0.2)+'" rx="2" fill="#ffd6e6"/>';
+    if(B==='sash') front+='<path d="M'+f(60-eR*0.7)+' '+f(ny-eR*0.1)+' L '+f(60+eR*0.75)+' '+f(ny+eR*0.75)+' l -4 6 L '+f(60-eR*0.76)+' '+f(ny-eR*0.1+6)+' z" fill="#e2554f" stroke="#ffd23d" stroke-width="1.5"/>';
+    if(B==='armor') front+='<path d="M'+f(60-eR*0.5)+' '+f(ny)+' q '+f(eR*0.5)+' -6 '+f(eR)+' 0 l -'+f(eR*0.08)+' '+f(eR*0.6)+' q -'+f(eR*0.42)+' '+f(eR*0.2)+' -'+f(eR*0.84)+' 0 z" fill="#c9d3df" stroke="#7d8a9e" stroke-width="2"/>'+
+      '<circle cx="'+f(60-eR*0.32)+'" cy="'+f(ny+eR*0.12)+'" r="1.6" fill="#7d8a9e"/><circle cx="'+f(60+eR*0.32)+'" cy="'+f(ny+eR*0.12)+'" r="1.6" fill="#7d8a9e"/>'+starPath(60,ny+eR*0.3,4,'#ffd23d');
+    if(B==='bowtie') front+='<path d="M60 '+f(ny)+' l -10 -6 v12 z" fill="#e2554f"/><path d="M60 '+f(ny)+' l 10 -6 v12 z" fill="#e2554f"/><circle cx="60" cy="'+f(ny)+'" r="3" fill="#b8302a"/>';
+    if(B==='pearl'){ for(let i=0;i<9;i++){ const a=Math.PI*(0.15+i*0.0875); front+='<circle cx="'+f(60-Math.cos(a)*eR*0.62)+'" cy="'+f(ny-6+Math.sin(a)*eR*0.32)+'" r="2.4" fill="#ffffff" stroke="#d7dee6" stroke-width="0.8"/>'; } }
+    if(B==='goldmedal') front+='<path d="M'+f(60-eR*0.3)+' '+f(ny-4)+' L 60 '+f(ny+eR*0.3)+' L '+f(60+eR*0.3)+' '+f(ny-4)+'" fill="none" stroke="#4aa8ff" stroke-width="3"/><circle cx="60" cy="'+f(ny+eR*0.38)+'" r="6" fill="#ffd23d" stroke="#d89a00" stroke-width="1.5"/>'+starPath(60,ny+eR*0.38,3,'#fff3c4');
+    if(B==='lei'){ const cs=['#ff7bb0','#ffd23d','#ff9a5a','#b48ad6','#ffffff']; for(let i=0;i<7;i++){ const a=Math.PI*(0.18+i*0.11); const x=60-Math.cos(a)*eR*0.6, y=ny-5+Math.sin(a)*eR*0.3; front+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="3.4" fill="'+cs[i%5]+'"/><circle cx="'+f(x)+'" cy="'+f(y)+'" r="1.2" fill="#ffe27a"/>'; } }
+    if(B==='shimascarf'){ front+='<rect x="'+f(60-eR*0.72)+'" y="'+f(eyY+eR*0.42)+'" width="'+f(eR*1.44)+'" height="9" rx="4.5" fill="#4aa8ff"/>';
+      for(let i=0;i<5;i++) front+='<rect x="'+f(60-eR*0.62+i*eR*0.3)+'" y="'+f(eyY+eR*0.42)+'" width="'+f(eR*0.12)+'" height="9" fill="#ffffff"/>';
+      front+='<path d="M'+f(60+eR*0.3)+' '+f(eyY+eR*0.42+8)+' l 9 3 -4 15 -9 -4 z" fill="#4aa8ff"/><path d="M'+f(60+eR*0.3+5)+' '+f(eyY+eR*0.42+10)+' l 4 1.4 -1.5 5 -4 -1.4 z" fill="#ffffff"/>'; }
+    if(B==='bellcollar') front+='<rect x="'+f(60-eR*0.62)+'" y="'+f(eyY+eR*0.45)+'" width="'+f(eR*1.24)+'" height="6" rx="3" fill="#e2554f"/><circle cx="60" cy="'+f(eyY+eR*0.45+9)+'" r="4.5" fill="#ffd23d" stroke="#d89a00" stroke-width="1.2"/><line x1="56" y1="'+f(eyY+eR*0.45+10)+'" x2="64" y2="'+f(eyY+eR*0.45+10)+'" stroke="#a87a00" stroke-width="1"/>';
+  }
+  /* ===== ぼうし ===== */
+  const H=w.head;
+  if(H==='tophat') front+='<ellipse cx="60" cy="'+f(hTop+3)+'" rx="'+f(eR*0.78)+'" ry="4.5" fill="#2a2a2a"/><rect x="'+f(60-eR*0.45)+'" y="'+f(hTop-22)+'" width="'+f(eR*0.9)+'" height="25" rx="2" fill="#333"/><rect x="'+f(60-eR*0.45)+'" y="'+f(hTop-4)+'" width="'+f(eR*0.9)+'" height="5" fill="#e2554f"/>';
+  if(H==='beret') front+='<ellipse cx="'+f(60-eR*0.08)+'" cy="'+f(hTop+2)+'" rx="'+f(eR*0.72)+'" ry="'+f(eR*0.26)+'" fill="#e2554f" stroke="#b8302a" stroke-width="1.5" transform="rotate(-10 60 '+f(hTop)+')"/><circle cx="'+f(60-eR*0.1)+'" cy="'+f(hTop-eR*0.22)+'" r="2.4" fill="#b8302a"/>';
+  if(H==='chef') front+='<rect x="'+f(60-eR*0.45)+'" y="'+f(hTop-6)+'" width="'+f(eR*0.9)+'" height="10" rx="2" fill="#ffffff" stroke="#d7dee6" stroke-width="1.5"/>'+
+    '<circle cx="'+f(60-eR*0.3)+'" cy="'+f(hTop-12)+'" r="'+f(eR*0.26)+'" fill="#fff" stroke="#d7dee6" stroke-width="1.5"/><circle cx="'+f(60+eR*0.3)+'" cy="'+f(hTop-12)+'" r="'+f(eR*0.26)+'" fill="#fff" stroke="#d7dee6" stroke-width="1.5"/><circle cx="60" cy="'+f(hTop-17)+'" r="'+f(eR*0.3)+'" fill="#fff" stroke="#d7dee6" stroke-width="1.5"/>';
+  if(H==='tiara') front+='<path d="M'+f(60-eR*0.5)+' '+f(hTop+4)+' l 5 -9 5 6 '+f(eR*0.5-10)+' -12 '+f(eR*0.5-10)+' 12 5 -6 5 9 z" fill="#e8eef8" stroke="#a9bdd4" stroke-width="1.5"/><circle cx="60" cy="'+f(hTop-3)+'" r="3" fill="#ff5d8f"/>';
+  if(H==='leafhat') front+='<path d="M'+f(60-eR*0.55)+' '+f(hTop+4)+' q '+f(eR*0.2)+' -'+f(eR*0.7)+' '+f(eR*1.1)+' -'+f(eR*0.55)+' q -'+f(eR*0.25)+' '+f(eR*0.55)+' -'+f(eR*1.1)+' '+f(eR*0.55)+' z" fill="#5cbf5a" stroke="#3f9d4e" stroke-width="2"/><path d="M'+f(60-eR*0.45)+' '+f(hTop+2)+' q '+f(eR*0.4)+' -'+f(eR*0.3)+' '+f(eR*0.9)+' -'+f(eR*0.45)+'" stroke="#3f9d4e" stroke-width="1.5" fill="none"/>';
+  if(H==='kinoko') front+='<path d="M'+f(60-eR*0.75)+' '+f(hTop+6)+' a '+f(eR*0.75)+' '+f(eR*0.6)+' 0 0 1 '+f(eR*1.5)+' 0 z" fill="#e2554f" stroke="#b8302a" stroke-width="2"/><circle cx="'+f(60-eR*0.35)+'" cy="'+f(hTop-4)+'" r="3.2" fill="#fff"/><circle cx="'+f(60+eR*0.3)+'" cy="'+f(hTop-7)+'" r="3.8" fill="#fff"/><circle cx="'+f(60+eR*0.05)+'" cy="'+f(hTop+1)+'" r="2.4" fill="#fff"/>';
+  if(H==='halo') front+='<ellipse cx="60" cy="'+f(hTop-10)+'" rx="15" ry="4.5" fill="none" stroke="#ffd23d" stroke-width="3.5"/><ellipse cx="60" cy="'+f(hTop-10)+'" rx="15" ry="4.5" fill="none" stroke="#fff3c4" stroke-width="1.2"/>';
+  if(H==='unicorn') front+='<path d="M'+f(60-5)+' '+f(hTop+4)+' L 60 '+f(hTop-22)+' L '+f(60+5)+' '+f(hTop+4)+' z" fill="#ffe9a8" stroke="#e0b84a" stroke-width="1.5"/><path d="M57 '+f(hTop-2)+' l 6 -3 M58 '+f(hTop-9)+' l 4 -2 M59 '+f(hTop-15)+' l 2 -1" stroke="#e0b84a" stroke-width="1.4"/>';
+  if(H==='kabuto') front+='<path d="M'+f(60-eR*0.82)+' '+f(hTop+10)+' a '+f(eR*0.82)+' '+f(eR*0.62)+' 0 0 1 '+f(eR*1.64)+' 0 z" fill="#7d86b8" stroke="#4f5891" stroke-width="2"/><rect x="'+f(60-eR*0.9)+'" y="'+f(hTop+7)+'" width="'+f(eR*1.8)+'" height="5" rx="2.5" fill="#4f5891"/><text x="60" y="'+f(hTop-6)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#ffd23d" stroke="#8a6a00" stroke-width="0.8">？</text>';
+  if(H==='hakase') front+='<path d="M60 '+f(hTop-12)+' l '+f(eR*0.75)+' 7 -'+f(eR*0.75)+' 7 -'+f(eR*0.75)+' -7 z" fill="#2a2a3a"/><rect x="'+f(60-eR*0.4)+'" y="'+f(hTop-5)+'" width="'+f(eR*0.8)+'" height="8" rx="2" fill="#2a2a3a"/><line x1="60" y1="'+f(hTop-5)+'" x2="'+f(60+eR*0.62)+'" y2="'+f(hTop+2)+'" stroke="#ffd23d" stroke-width="1.6"/><circle cx="'+f(60+eR*0.62)+'" cy="'+f(hTop+4)+'" r="2.4" fill="#ffd23d"/>';
+  if(H==='knit') front+='<path d="M'+f(60-eR*0.66)+' '+f(hTop+8)+' a '+f(eR*0.66)+' '+f(eR*0.6)+' 0 0 1 '+f(eR*1.32)+' 0 z" fill="#ff9a5a" stroke="#d9773f" stroke-width="2"/><rect x="'+f(60-eR*0.7)+'" y="'+f(hTop+4)+'" width="'+f(eR*1.4)+'" height="7" rx="3" fill="#ffd6b8"/><circle cx="60" cy="'+f(hTop-eR*0.5)+'" r="5" fill="#fff3e8" stroke="#d9773f" stroke-width="1.2"/>';
+  if(H==='kumamimi'){ const ear=sx=>'<circle cx="'+f(60+sx*eR*0.6)+'" cy="'+f(hTop+4)+'" r="8" fill="#a8703f" stroke="#7a4f28" stroke-width="2"/><circle cx="'+f(60+sx*eR*0.6)+'" cy="'+f(hTop+4)+'" r="4" fill="#e8b88a"/>'; front+=ear(-1)+ear(1); }
+  if(H==='pirate') front+='<path d="M'+f(60-eR*0.85)+' '+f(hTop+5)+' q '+f(eR*0.85)+' -'+f(eR*0.95)+' '+f(eR*1.7)+' 0 q -'+f(eR*0.85)+' -'+f(eR*0.25)+' -'+f(eR*1.7)+' 0 z" fill="#2a2a2a" stroke="#c9a23a" stroke-width="1.8"/><circle cx="60" cy="'+f(hTop-eR*0.22)+'" r="3.4" fill="#ffffff"/><path d="M57 '+f(hTop-eR*0.22+4)+' l6 0" stroke="#fff" stroke-width="1.6"/>';
+  /* ===== かお ===== */
+  const F=w.face, ger=eR*0.22;
+  if(F==='maru') front+='<circle cx="'+f(L)+'" cy="'+f(eyY)+'" r="'+f(eR*0.25)+'" fill="#ffffff22" stroke="#8a5a2a" stroke-width="2"/><circle cx="'+f(R)+'" cy="'+f(eyY)+'" r="'+f(eR*0.25)+'" fill="#ffffff22" stroke="#8a5a2a" stroke-width="2"/><path d="M'+f(L+eR*0.25)+' '+f(eyY)+' q '+f((R-L-eR*0.5)/2)+' -4 '+f(R-L-eR*0.5)+' 0" stroke="#8a5a2a" stroke-width="2" fill="none"/>';
+  if(F==='heartgl'){ const hg=(x)=>'<path transform="translate('+f(x-ger*1.2)+' '+f(eyY-ger*1.1)+') scale('+f(ger*0.4)+')" d="M0 3 C0 1 2 0 3 1 C4 0 6 1 6 3 C6 5 3 7 3 7 C3 7 0 5 0 3 Z" fill="#ff7bb0" opacity=".85" stroke="#d13c6e" stroke-width="0.6"/>'; front+=hg(L)+hg(R)+'<line x1="'+f(L+ger)+'" y1="'+f(eyY)+'" x2="'+f(R-ger)+'" y2="'+f(eyY)+'" stroke="#d13c6e" stroke-width="2"/>'; }
+  if(F==='stargl') front+=starPath(L,eyY,ger*1.35,'#ffd23d','#d89a00')+starPath(R,eyY,ger*1.35,'#ffd23d','#d89a00')+'<line x1="'+f(L+ger)+'" y1="'+f(eyY)+'" x2="'+f(R-ger)+'" y2="'+f(eyY)+'" stroke="#d89a00" stroke-width="2"/>';
+  if(F==='monocle') front+='<circle cx="'+f(R)+'" cy="'+f(eyY)+'" r="'+f(eR*0.26)+'" fill="#ffffff33" stroke="#c9a23a" stroke-width="2.4"/><path d="M'+f(R+eR*0.2)+' '+f(eyY+eR*0.18)+' q 4 '+f(eR*0.4)+' -2 '+f(eR*0.7)+'" stroke="#c9a23a" stroke-width="1.2" fill="none"/>';
+  if(F==='patch') front+='<line x1="'+f(60-eR*0.9)+'" y1="'+f(eyY-eR*0.35)+'" x2="'+f(60+eR*0.9)+'" y2="'+f(eyY+eR*0.05)+'" stroke="#2a2a2a" stroke-width="2"/><ellipse cx="'+f(L)+'" cy="'+f(eyY)+'" rx="'+f(eR*0.24)+'" ry="'+f(eR*0.2)+'" fill="#2a2a2a"/>';
+  if(F==='goggle') front+='<rect x="'+f(60-eR*0.95)+'" y="'+f(eyY-3)+'" width="'+f(eR*1.9)+'" height="6" rx="3" fill="#5a5a6a"/><circle cx="'+f(L)+'" cy="'+f(eyY)+'" r="'+f(eR*0.27)+'" fill="#7cc8f2" stroke="#4a4a5a" stroke-width="3" opacity=".9"/><circle cx="'+f(R)+'" cy="'+f(eyY)+'" r="'+f(eR*0.27)+'" fill="#7cc8f2" stroke="#4a4a5a" stroke-width="3" opacity=".9"/><circle cx="'+f(L-eR*0.08)+'" cy="'+f(eyY-eR*0.08)+'" r="1.6" fill="#fff"/><circle cx="'+f(R-eR*0.08)+'" cy="'+f(eyY-eR*0.08)+'" r="1.6" fill="#fff"/>';
+  if(F==='whisker'){ const wy=eyY+eR*0.28; [-1,1].forEach(sx=>{ [-3,0,3].forEach(dy=>{ front+='<line x1="'+f(60+sx*eR*0.42)+'" y1="'+f(wy+dy*0.6)+'" x2="'+f(60+sx*eR*0.95)+'" y2="'+f(wy+dy*1.4)+'" stroke="#6a5a4a" stroke-width="1.3" stroke-linecap="round"/>'; }); }); }
+  if(F==='rednose') front+='<circle cx="60" cy="'+f(eyY+eR*0.16)+'" r="'+f(eR*0.14)+'" fill="#ff3b3b"/><circle cx="'+f(60-eR*0.04)+'" cy="'+f(eyY+eR*0.12)+'" r="1.4" fill="#fff" opacity=".8"/>';
+  if(F==='kirahoho') front+=sparklePath(60-eR*0.68,eyY+eR*0.26,3.2)+sparklePath(60+eR*0.68,eyY+eR*0.26,3.2)+sparklePath(60-eR*0.82,eyY+eR*0.08,1.8)+sparklePath(60+eR*0.82,eyY+eR*0.08,1.8);
+  if(F==='bandaid') front+='<rect x="'+f(60+eR*0.48)+'" y="'+f(eyY+eR*0.18)+'" width="'+f(eR*0.34)+'" height="'+f(eR*0.14)+'" rx="2" fill="#f2cfa0" stroke="#d8a86a" stroke-width="1" transform="rotate(-20 '+f(60+eR*0.65)+' '+f(eyY+eR*0.25)+')"/><circle cx="'+f(60+eR*0.65)+'" cy="'+f(eyY+eR*0.25)+'" r="1" fill="#d8a86a"/>';
+  if(F==='paint'){ [-1,1].forEach(sx=>{ ['#ff5d8f','#4aa8ff'].forEach((c,i)=>{ front+='<line x1="'+f(60+sx*eR*0.5)+'" y1="'+f(eyY+eR*(0.2+i*0.12))+'" x2="'+f(60+sx*eR*0.78)+'" y2="'+f(eyY+eR*(0.2+i*0.12))+'" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round"/>'; }); }); }
+  if(F==='mask2') front+='<path fill-rule="evenodd" d="M'+f(60-eR*0.8)+' '+f(eyY-2)+' q '+f(eR*0.8)+' -'+f(eR*0.35)+' '+f(eR*1.6)+' 0 q -'+f(eR*0.2)+' '+f(eR*0.35)+' -'+f(eR*0.8)+' '+f(eR*0.25)+' q -'+f(eR*0.6)+' '+f(eR*0.1)+' -'+f(eR*0.8)+' -'+f(eR*0.25)+' z M'+f(L-eR*0.15)+' '+f(eyY)+' a'+f(eR*0.15)+' '+f(eR*0.12)+' 0 1 0 '+f(eR*0.3)+' 0 a'+f(eR*0.15)+' '+f(eR*0.12)+' 0 1 0 -'+f(eR*0.3)+' 0 z M'+f(R-eR*0.15)+' '+f(eyY)+' a'+f(eR*0.15)+' '+f(eR*0.12)+' 0 1 0 '+f(eR*0.3)+' 0 a'+f(eR*0.15)+' '+f(eR*0.12)+' 0 1 0 -'+f(eR*0.3)+' 0 z" fill="#7c3aed" stroke="#ffd23d" stroke-width="1.2"/>'+sparklePath(60+eR*0.85,eyY-eR*0.2,2.4);
+  if(F==='curlhige'){ const my=eyY+eR*0.33; front+='<path d="M60 '+f(my)+' q -'+f(eR*0.25)+' -5 -'+f(eR*0.45)+' 0 q -3 4 1 5 q 3 0 2 -3" fill="none" stroke="#4a3728" stroke-width="3" stroke-linecap="round"/><path d="M60 '+f(my)+' q '+f(eR*0.25)+' -5 '+f(eR*0.45)+' 0 q 3 4 -1 5 q -3 0 -2 -3" fill="none" stroke="#4a3728" stroke-width="3" stroke-linecap="round"/>'; }
+  /* ===== て ===== */
+  const T=w.hand;
+  if(stg>=2 && T){
+    const hx=60+eR+4, hy=bcy+eR*0.3;
+    if(T==='sword') front+='<path d="M'+f(hx+1)+' '+f(hy+2)+' L '+f(hx+12)+' '+f(hy-eR*1.1)+' l 3 2 L '+f(hx+4)+' '+f(hy+4)+' z" fill="#e8c792" stroke="#a8784a" stroke-width="1.5"/><rect x="'+f(hx-4)+'" y="'+f(hy-1)+'" width="13" height="4" rx="2" fill="#8f5926" transform="rotate(-20 '+f(hx+2)+' '+f(hy+1)+')"/>';
+    if(T==='shield') front+='<path d="M'+f(hx-6)+' '+f(hy-12)+' q 10 -4 20 0 q 1 14 -10 22 q -11 -8 -10 -22 z" fill="#4aa8ff" stroke="#ffd23d" stroke-width="2.4"/>'+starPath(hx+4,hy-3,4.5,'#ffd23d');
+    if(T==='loupe') front+='<line x1="'+f(hx-1)+'" y1="'+f(hy+6)+'" x2="'+f(hx+7)+'" y2="'+f(hy-eR*0.5)+'" stroke="#8f5926" stroke-width="3.5" stroke-linecap="round"/><circle cx="'+f(hx+10)+'" cy="'+f(hy-eR*0.72)+'" r="8" fill="#dff4ff" stroke="#5a6a7a" stroke-width="2.6" opacity=".95"/><circle cx="'+f(hx+7)+'" cy="'+f(hy-eR*0.8)+'" r="2" fill="#fff"/>';
+    if(T==='flask') front+='<rect x="'+f(hx+2)+'" y="'+f(hy-20)+'" width="6" height="9" fill="#eef8ff" stroke="#7a9ab8" stroke-width="1.5"/><circle cx="'+f(hx+5)+'" cy="'+f(hy-4)+'" r="8" fill="#eef8ff" stroke="#7a9ab8" stroke-width="1.5"/><path d="M'+f(hx-2.6)+' '+f(hy-2)+' a8 8 0 0 0 15.2 0 z" fill="#4aa8ff" opacity=".8"/>';
+    if(T==='umagnet') front+='<path d="M'+f(hx)+' '+f(hy-18)+' v10 a6 6 0 0 0 12 0 v-10" fill="none" stroke="#c9d3df" stroke-width="5"/><rect x="'+f(hx-2.5)+'" y="'+f(hy-22)+'" width="5" height="6" fill="#e2554f"/><rect x="'+f(hx+9.5)+'" y="'+f(hy-22)+'" width="5" height="6" fill="#4a7fe0"/>';
+    if(T==='umbrella') front+='<line x1="'+f(hx+4)+'" y1="'+f(hy+8)+'" x2="'+f(hx+4)+'" y2="'+f(hy-eR*1.15)+'" stroke="#6a5a4a" stroke-width="2.4"/><path d="M'+f(hx-12)+' '+f(hy-eR*1.0)+' a16 12 0 0 1 32 0 q -4 -3 -8 0 q -4 -3 -8 0 q -4 -3 -8 0 q -4 -3 -8 0 z" fill="#ff7bb0" stroke="#d13c6e" stroke-width="1.5"/><path d="M'+f(hx+4)+' '+f(hy+8)+' q 0 4 -4 3" stroke="#6a5a4a" stroke-width="2.4" fill="none"/>';
+    if(T==='chochin') front+='<line x1="'+f(hx)+'" y1="'+f(hy+6)+'" x2="'+f(hx+6)+'" y2="'+f(hy-eR*0.8)+'" stroke="#8f5926" stroke-width="2.4"/><ellipse cx="'+f(hx+8)+'" cy="'+f(hy-eR*0.55)+'" rx="8" ry="10" fill="#ff5b4b" stroke="#b8302a" stroke-width="1.5"/><path d="M'+f(hx)+' '+f(hy-eR*0.55-4)+' h16 M'+f(hx)+' '+f(hy-eR*0.55+4)+' h16" stroke="#b8302a" stroke-width="1"/><rect x="'+f(hx+4)+'" y="'+f(hy-eR*0.55-12)+'" width="8" height="3" fill="#2a2a2a"/><rect x="'+f(hx+4)+'" y="'+f(hy-eR*0.55+9)+'" width="8" height="3" fill="#2a2a2a"/>';
+    if(T==='uchiwa') front+='<line x1="'+f(hx)+'" y1="'+f(hy+8)+'" x2="'+f(hx+5)+'" y2="'+f(hy-6)+'" stroke="#c8955c" stroke-width="3"/><circle cx="'+f(hx+8)+'" cy="'+f(hy-14)+'" r="10" fill="#9fd6f5" stroke="#4a7fe0" stroke-width="1.6"/><circle cx="'+f(hx+8)+'" cy="'+f(hy-14)+'" r="4" fill="#ff7bb0"/>';
+    if(T==='compass2') front+='<circle cx="'+f(hx+5)+'" cy="'+f(hy-6)+'" r="9" fill="#fffdf2" stroke="#8f5926" stroke-width="2.4"/><path d="M'+f(hx+5)+' '+f(hy-13)+' l 2.4 7 -4.8 0 z" fill="#e2554f"/><path d="M'+f(hx+5)+' '+f(hy+1)+' l 2.4 -7 -4.8 0 z" fill="#c9d3df"/>';
+    if(T==='telescope') front+='<g transform="rotate(-35 '+f(hx+4)+' '+f(hy-6)+')"><rect x="'+f(hx-6)+'" y="'+f(hy-10)+'" width="24" height="8" rx="2" fill="#4a5a8a" stroke="#2a3a6a" stroke-width="1.2"/><rect x="'+f(hx+16)+'" y="'+f(hy-11.5)+'" width="6" height="11" rx="1.5" fill="#c9a23a"/></g>';
+    if(T==='pinwheel'){ const cx=hx+8, cy=hy-eR*0.85; front+='<line x1="'+f(hx)+'" y1="'+f(hy+8)+'" x2="'+f(cx)+'" y2="'+f(cy)+'" stroke="#8f5926" stroke-width="2.4"/>'; ['#ff5d8f','#ffc220','#34b35a','#4aa8ff'].forEach((c,i)=>{ front+='<path transform="rotate('+(i*90)+' '+f(cx)+' '+f(cy)+')" d="M'+f(cx)+' '+f(cy)+' l 0 -10 l 8 6 z" fill="'+c+'"/>'; }); front+='<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="1.8" fill="#fff"/>'; }
+    if(T==='trumpet') front+='<path d="M'+f(hx-2)+' '+f(hy-4)+' h12 l 8 -6 v16 l -8 -6 h-12 z" fill="#ffd23d" stroke="#d89a00" stroke-width="1.5" transform="rotate(-25 '+f(hx+6)+' '+f(hy-4)+')"/>';
+    if(T==='starwand') front+='<line x1="'+f(hx-2)+'" y1="'+f(hy+6)+'" x2="'+f(hx+8)+'" y2="'+f(hy-eR*0.95)+'" stroke="#ff7bb0" stroke-width="3.5" stroke-linecap="round"/>'+starPath(hx+9,hy-eR*1.05,8,'#ffd23d','#d89a00')+sparklePath(hx+18,hy-eR*1.2,2.2);
+  }
+  return {back:back, front:front};
+}
+
 /* ================= 絵（すべて自作のSVG） ================= */
 function hx(c){ c=c.replace('#',''); if(c.length===3) c=c.split('').map(x=>x+x).join(''); return [0,2,4].map(i=>parseInt(c.substr(i,2),16)); }
 function mix(a,b,t){ const A=hx(a),B=hx(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
 const BODY_R=[0,0,26,32,36,36,37,38,39];
 function partnerById(id){ return PARTNERS.find(p=>p.id===id); }
 
-/* 相棒の絵。stg=0〜8（8＝アルティメット）。wear＝その相棒のきせかえ。opt.cursed＝のろわれたすがた */
+/* 色：せいれい＝明るく、てんくうしゅ＝銀、アルティメット＝金（RIOjagaは今までと同じ色がわり） */
+function stageCols(P,stg){
+  let [body,body2,belly]=P.col;
+  if(P.id==='rio'){
+    if(stg===6){ body='#8fe3d0'; body2='#57c3ad'; belly='#e4fbf6'; }
+    if(stg===7){ body='#dfe9f5'; body2='#a9bdd4'; belly='#f7fbff'; }
+    if(stg>=8){ body='#ffd76a'; body2='#e0a92f'; belly='#fff3cf'; }
+  } else {
+    if(stg===6){ body=mix(body,'#ffffff',0.25); belly=mix(belly,'#ffffff',0.3); }
+    if(stg===7){ body=mix(body,'#e8eef8',0.45); body2=mix(body2,'#a9bdd4',0.4); }
+    if(stg>=8){ body=mix(body,'#fff3c4',0.35); body2='#e0a92f'; belly=mix(belly,'#fff7da',0.5); }
+  }
+  return [body,body2,belly];
+}
+/* 相棒の絵。stg=0〜8（8＝アルティメット）。wear＝その相棒のきせかえ。opt.cursed＝のろわれたすがた。
+   opt.fuse＝合体した相手（体の右半分が相手の色になり、2体の特ちょうが両方つく） */
 function partnerSVG(pid,stg,size,wear,opt){
   opt=opt||{};
   const P=partnerById(pid)||PARTNERS[0];
@@ -1725,22 +2085,14 @@ function partnerSVG(pid,stg,size,wear,opt){
     if(P.id!=='rio') inner+='<circle cx="72" cy="46" r="3.5" fill="'+mix(body2,'#ffffff',0.3)+'"/>';
     if(stg===1) inner+='<path d="M44 60 l8 7 -6 6 9 8" stroke="#b9a97a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
       '<path d="M76 50 l-6 7 7 5" stroke="#b9a97a" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    const acc=accessoriesSVG(stg,wear);
+    const acc=accSVG(stg,wear);
     return '<svg viewBox="0 0 120 120" width="'+s+'" height="'+s+'"><ellipse cx="60" cy="113" rx="30" ry="5" fill="#00000012"/>'+acc.back+inner+acc.front+'</svg>';
   }
   if(opt.cursed) stg=4;
+  const P2 = (!opt.cursed && opt.fuse)? partnerById(opt.fuse) : null;
   const r=BODY_R[stg]||36, cy=112-r;
   const k = stg<=2?0.75 : stg===3?0.85 : stg>=7?1.1 : 1;
-  /* 色：せいれい＝明るく、てんくうしゅ＝銀、アルティメット＝金（RIOjagaは今までと同じ色がわり） */
-  if(P.id==='rio'){
-    if(stg===6){ body='#8fe3d0'; body2='#57c3ad'; belly='#e4fbf6'; }
-    if(stg===7){ body='#dfe9f5'; body2='#a9bdd4'; belly='#f7fbff'; }
-    if(stg>=8){ body='#ffd76a'; body2='#e0a92f'; belly='#fff3cf'; }
-  } else {
-    if(stg===6){ body=mix(body,'#ffffff',0.25); belly=mix(belly,'#ffffff',0.3); }
-    if(stg===7){ body=mix(body,'#e8eef8',0.45); body2=mix(body2,'#a9bdd4',0.4); }
-    if(stg>=8){ body=mix(body,'#fff3c4',0.35); body2='#e0a92f'; belly=mix(belly,'#fff7da',0.5); }
-  }
+  [body,body2,belly]=stageCols(P,stg);
   if(opt.cursed){ body=mix(body,'#4b2a6b',0.55); body2=mix(body2,'#2a1240',0.55); belly=mix(belly,'#8a6aa8',0.5); }
   /* うしろの羽・オーラ */
   if(opt.cursed){
@@ -1748,7 +2100,7 @@ function partnerSVG(pid,stg,size,wear,opt){
     for(let i=0;i<10;i++){ const a=i/10*Math.PI*2; const x1=60+Math.cos(a)*(r+6), y1=cy+Math.sin(a)*(r+6), x2=60+Math.cos(a)*(r+15), y2=cy+Math.sin(a)*(r+15);
       back+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#8a3ac9" stroke-width="3" stroke-linecap="round" opacity=".55"/>'; }
   }
-  const ownWings = (P.feat==='butterfly'||P.feat==='firefly');
+  const ownWings = (P.feat==='butterfly'||P.feat==='firefly') || (P2 && (P2.feat==='butterfly'||P2.feat==='firefly'));
   if(!opt.cursed && !ownWings){
     if(stg>=7){
       const wing=(sx)=>'<path d="M'+(60+sx*r*0.75)+' '+(cy-4)+' q '+(sx*26)+' -22 '+(sx*30)+' 4 q '+(sx*4)+' 20 '+(-sx*30)+' 12 z" fill="#eaf6ff" stroke="#9fd0ee" stroke-width="2.5"/>'+
@@ -1766,15 +2118,25 @@ function partnerSVG(pid,stg,size,wear,opt){
   }
   /* 特ちょう（体のうしろに描くもの） */
   const F=featureSVG(P.feat,r,cy,k,body,body2,stg,opt.cursed);
+  let fb=null;
+  if(P2){ fb=stageCols(P2,stg); const F2=featureSVG(P2.feat,r,cy,k,fb[0],fb[1],stg,false); F.back+=F2.back; F.mid=F2.mid+F.mid; F.front+=F2.front; }
   back+=F.back;
   /* 体 */
   inner+='<circle cx="60" cy="'+cy+'" r="'+r+'" fill="'+body+'" stroke="'+body2+'" stroke-width="3"/>'+
     '<ellipse cx="60" cy="'+(cy+r*0.45)+'" rx="'+(r*0.62)+'" ry="'+(r*0.42)+'" fill="'+belly+'"/>';
+  if(P2){
+    /* 合体：体の右半分を 相手の色に（まん中に 光るつなぎ目） */
+    const cid='fz'+P.id+P2.id+stg;
+    inner+='<clipPath id="'+cid+'"><rect x="60" y="0" width="60" height="120"/></clipPath>'+
+      '<g clip-path="url(#'+cid+')"><circle cx="60" cy="'+cy+'" r="'+r+'" fill="'+fb[0]+'" stroke="'+fb[1]+'" stroke-width="3"/>'+
+      '<ellipse cx="60" cy="'+(cy+r*0.45)+'" rx="'+(r*0.62)+'" ry="'+(r*0.42)+'" fill="'+fb[2]+'"/></g>'+
+      '<path d="M60 '+(cy-r+2)+' q 4 '+(r*0.33)+' 0 '+(r*0.66)+' q -4 '+(r*0.33)+' 0 '+(r*0.66)+' q 4 '+(r*0.33)+' 0 '+(r*0.64)+'" fill="none" stroke="#ffffff" stroke-width="2.2" opacity=".8" stroke-linecap="round"/>';
+  }
   if(P.feat==='magnet' && !opt.cursed){
     inner+='<path d="M60 '+(cy-r+1.5)+' A'+(r-1.5)+' '+(r-1.5)+' 0 0 1 60 '+(cy+r-1.5)+' Z" fill="#9ec5ff" opacity=".55"/>';
   }
   /* RIOjagaの葉っぱ（こども〜おとな） */
-  if(P.id==='rio' && stg>=3 && stg<5) inner+='<path d="M60 '+(cy-r)+' q-2 -12 -14 -15 q10 -2 15 6 q4 -10 14 -10 q-8 6 -9 19 z" fill="#3f9d4e"/>';
+  if((P.id==='rio'||(P2&&P2.id==='rio')) && stg>=3 && stg<5) inner+='<path d="M60 '+(cy-r)+' q-2 -12 -14 -15 q10 -2 15 6 q4 -10 14 -10 q-8 6 -9 19 z" fill="#3f9d4e"/>';
   /* せいれい：光の輪 */
   if(stg===6 && !opt.cursed) back='<ellipse cx="60" cy="'+(cy-r-13)+'" rx="15" ry="4.5" fill="none" stroke="#ffe27a" stroke-width="3.5" opacity=".95"/>'+back;
   /* てんくうしゅ：ひたいの宝石 */
@@ -1814,7 +2176,7 @@ function partnerSVG(pid,stg,size,wear,opt){
   if(opt.cursed){
     front+='<text x="18" y="30" font-size="15" font-weight="900" fill="#8a3ac9" opacity=".8">？</text><text x="92" y="40" font-size="12" font-weight="900" fill="#8a3ac9" opacity=".7">？</text>';
   }
-  const acc=opt.cursed?{back:'',front:''}:accessoriesSVG(stg,wear);
+  const acc=opt.cursed?{back:'',front:''}:accSVG(stg,wear);
   return '<svg viewBox="0 0 120 120" width="'+s+'" height="'+s+'"><ellipse cx="60" cy="113" rx="30" ry="5" fill="#00000012"/>'+acc.back+back+inner+front+acc.front+'</svg>';
 }
 
@@ -1986,11 +2348,13 @@ function blockSVG(id,size){
 /* ================= 問題のならべ直し ================= */
 let QMAP={}, TOTAL_Q=0;
 function allChapters(){ let a=[]; for(const g in GRADES) a=a.concat(GRADES[g].chapters); return a; }
-function chById(id){ return allChapters().find(c=>c.id===id); }
+function chById(id){ return allChapters().find(c=>c.id===id) || CASTLES.find(c=>c.id===id); }
 function playableChapters(){ return allChapters().filter(c=>c.qs && c.qs.length); }
 function indexQuestions(){
   QMAP={}; TOTAL_Q=0;
   allChapters().forEach(ch=>{ ch.qs=(G4Q[ch.id]||[]); ch.qs.forEach(q=>{ q._ch=ch.id; QMAP[q.id]=q; TOTAL_Q++; }); });
+  /* 城の問題（中ボスの城）は QMAP に入れるが、TOTAL_Q（アルティメットの条件）には数えない */
+  CASTLES.forEach(c=>{ c.qs=(G4Q[c.id]||[]); c.qs.forEach(q=>{ q._ch=c.id; QMAP[q.id]=q; }); });
 }
 indexQuestions();
 
@@ -2014,7 +2378,11 @@ function newS(){ return {
   owned:{}, bestComboEver:0, mode:'n',
   lastBackup:0, xpAtBackup:0, from:'', welcome:null,
   /* 段階2：ゲームの1日・夜・拠点 */
-  day:1, dayQ:0, night:null, nights:0, base:{cells:{}}
+  day:1, dayQ:0, night:null, nights:0, base:{cells:{}},
+  /* 段階3：物語・城・称号・記録 */
+  story:{intro:false, seen:{}, castle1:false, castle2:false, end:false},
+  castle:{shiro1:{w:0,t:0}, nazoma:{w:0,t:0}},
+  titles:[], stats:{feed:0, fuse:0, clear:0}
 }; }
 let S=newS();
 
@@ -2029,7 +2397,7 @@ function fixS(){
   S.v=7;
   S.xp=num(S.xp,0); S.medals=Math.floor(num(S.medals,0)); S.bestComboEver=num(S.bestComboEver,0);
   S.lastBackup=num(S.lastBackup,0); S.xpAtBackup=num(S.xpAtBackup,0);
-  S.hero=Object.assign({name:''}, obj(S.hero)); if(typeof S.hero.name!=='string') S.hero.name='';
+  S.hero=Object.assign({name:''}, obj(S.hero)); S.hero.name=cleanName(S.hero.name);
   /* 相棒 */
   S.partners=obj(S.partners);
   const valid=new Set(PARTNERS.map(p=>p.id));
@@ -2042,11 +2410,20 @@ function fixS(){
     SLOTS.forEach(sl=>{ const it=p.wear[sl]; if(it!==null && !(ITEMS.find(x=>x.id===it && x.slot===sl))) p.wear[sl]=null; });
     for(const k of Object.keys(p.wear)){ if(!SLOTS.includes(k)) delete p.wear[k]; }
   }
-  /* つれていく相棒：主役1＋おうえん2（仲間だけ・重ならない） */
+  /* 合体（段階3）：fz={b, ga, gb}。b は仲間で、ほかの合体に入っていないこと（3体以上の合体はしない） */
+  const claimed=new Set();
+  for(const id of Object.keys(S.partners).sort()){
+    const p=S.partners[id], fz=p.fz;
+    if(!fz || typeof fz!=='object' || typeof fz.b!=='string' || fz.b===id || !S.partners[fz.b] || claimed.has(id) || claimed.has(fz.b)){ p.fz=null; continue; }
+    p.fz={b:fz.b, ga:num(fz.ga,0), gb:num(fz.gb,0)}; claimed.add(id); claimed.add(fz.b);
+  }
+  for(const id in S.partners){ const p=S.partners[id]; if(p.fz && S.partners[p.fz.b].fz) S.partners[p.fz.b].fz=null; }
+  const hiddenIds=new Set(); for(const id in S.partners){ const p=S.partners[id]; if(p.fz) hiddenIds.add(p.fz.b); }
+  /* つれていく相棒：主役1＋おうえん2（仲間だけ・重ならない・合体して かくれている相棒は入れない） */
   let pa=Array.isArray(S.party)?S.party.slice(0,3):[];
   while(pa.length<3) pa.push(null);
-  pa=pa.map(x=> (typeof x==='string' && S.partners[x]) ? x : null);
-  if(!pa[0]) pa[0]='rio';
+  pa=pa.map(x=> (typeof x==='string' && S.partners[x] && !hiddenIds.has(x)) ? x : null);
+  if(!pa[0]){ const first=Object.keys(S.partners).filter(id=>!hiddenIds.has(id)); pa[0]= first.includes('rio')? 'rio' : (first.find(id=>S.partners[id].fz && S.partners[id].fz.b==='rio') || first[0] || 'rio'); }
   if(pa[1]===pa[0]) pa[1]=null; if(pa[2]===pa[0]||pa[2]===pa[1]) pa[2]=null;
   S.party=pa;
   /* ご飯とブロック */
@@ -2095,6 +2472,13 @@ function fixS(){
     if(m && +m[1]<bs.w && +m[2]<bs.h) S.base.cells[(+m[1])+','+(+m[2])]=k;
     else S.blocks[k]=(S.blocks[k]||0)+1;
   }
+  /* 段階3：物語・城・称号・記録 */
+  const so=obj(S.story); S.story={intro:!!so.intro, seen:{}, castle1:!!so.castle1, castle2:!!so.castle2, end:!!so.end};
+  const seen=obj(so.seen); for(const k of Object.keys(seen)){ if(chById(k)) S.story.seen[k]=1; }
+  const cs=obj(S.castle); S.castle={};
+  CASTLES.forEach(c=>{ const r=obj(cs[c.id]); S.castle[c.id]={w:Math.floor(num(r.w,0)), t:Math.floor(num(r.t,0))}; });
+  const TT=TITLES.map(t=>t.id); S.titles=Array.isArray(S.titles)? S.titles.filter((t,i,a)=>TT.includes(t) && a.indexOf(t)===i) : [];
+  const sx=obj(S.stats); S.stats={feed:Math.floor(num(sx.feed,0)), fuse:Math.floor(num(sx.fuse,0)), clear:Math.floor(num(sx.clear,0))};
   if(!MODES[S.mode]) S.mode='n';
   if(typeof S.from!=='string') S.from='';
   if(S.welcome!==null && typeof S.welcome!=='object') S.welcome=null;
@@ -2164,17 +2548,20 @@ function solvedCount(){ return Object.keys(S.solved||{}).length; }
 function solvedIn(chId){ const ch=chById(chId); return ch? ch.qs.filter(q=>S.solved[q.id]).length : 0; }
 function joined(pid){ return !!S.partners[pid]; }
 function joinedList(){ return PARTNERS.filter(p=>joined(p.id)); }
-function pName(pid){ const P=partnerById(pid); const st=S.partners[pid]; return (P&&P.starter)? ((st&&st.name)||'あいぼう') : (P?P.name:'？'); }
+function baseName(pid){ const P=partnerById(pid); const st=S.partners[pid]; return (P&&P.starter)? ((st&&st.name)||'あいぼう') : (P?P.name:'？'); }
+function pName(pid){ const b=fzOf(pid); return b? fuseName(pid,b) : baseName(pid); }
+function cleanName(v){ if(typeof v!=='string') return ''; return [...v.replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim()].slice(0,8).join(''); }
 /* 成長で決まる段階（0〜7）。アルティメット（8）は「てんくうしゅまで育つ」と「問題の条件（ult）」の両方 */
-function growStage(pid){ const st=S.partners[pid]; if(!st) return 0; let s=0; PET_STAGES.forEach((p,i)=>{ if((st.g||0)>=p.need && i<ULT_IDX) s=i; }); return s; }
-function isUlt(pid){ const st=S.partners[pid]; return !!(st && st.ult && growStage(pid)>=ULT_IDX-1); }
+function growStage(pid){ const st=S.partners[pid]; if(!st) return 0; return stageFromG(growTotal(pid)); }
+/* 合体中は、2体とも問題の条件をみたしていて、合計の成長が「てんくうしゅ」以上のときだけ アルティメットのすがた */
+function isUlt(pid){ const st=S.partners[pid]; if(!st || !st.ult) return false; const b=fzOf(pid); if(b && !(S.partners[b] && S.partners[b].ult)) return false; return growStage(pid)>=ULT_IDX-1; }
 function pStage(pid){ return isUlt(pid)? ULT_IDX : growStage(pid); }
 function maxPartnerStage(){ return Math.max(0,...Object.keys(S.partners).map(pStage)); }
 function anyUlt(){ return Object.keys(S.partners).some(isUlt); }
 function spiritOf(chId){ const ch=chById(chId); return ch? partnerById(ch.spirit) : null; }
 function partySkills(party){
   const sk={xp:0,block:0,hint:0,erase:0,food:0,guard:0,night:0,nightfoe:0};
-  (party||S.party).forEach(pid=>{ if(!pid) return; const P=partnerById(pid); if(P) sk[P.skill.t]+=P.skill.v; });
+  (party||S.party).forEach(pid=>{ if(!pid) return; [pid, fzOf(pid)].forEach(id=>{ const P=id&&partnerById(id); if(P) sk[P.skill.t]+=P.skill.v; }); });
   return sk;
 }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -2182,6 +2569,8 @@ function hashStr(s){ let x=0; for(const c of s) x=(x*31+c.charCodeAt(0))>>>0; re
 function addBlock(k,n){ S.blocks[k]=(S.blocks[k]||0)+(n||1); }
 function addFav(k,n){ S.food.fav[k]=(S.food.fav[k]||0)+(n||1); }
 function favOf(pid){ const P=partnerById(pid); return P? P.fav : null; }
+const STARTER_FAV=PARTNERS.find(p=>p.starter).fav;
+function favById(k){ const P=PARTNERS.find(p=>p.fav.id===k); return P? P.fav : {id:k,name:'好物',icon:'🍬'}; }
 
 const PET_LINES={
   greet:{e:['……ぷるぷる','……（なかから 音がする）','……コツン！'],
@@ -2614,7 +3003,8 @@ function tapCell(x,y){
   save(); renderBase();
 }
 /* ---- 相棒が暮らす ---- */
-function partnersHere(){ return joinedList().map(p=>p.id); }
+/* 拠点に いる相棒（合体して かくれている相棒は出ない）。魔王をたおしたあとは 小さなナゾーマも すむ */
+function partnersHere(){ const a=activeList().map(p=>p.id); if(S.story && S.story.end) a.push('nazomini'); return a; }
 function randomWalkable(){
   const {w,h}=baseSize(); const opts=[];
   for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(walkable(x,y)) opts.push([x,y]);
@@ -2634,10 +3024,10 @@ function placePartners(first){
   });
   let html='';
   ids.forEach((pid,i)=>{
-    const [x,y]=basePos[pid], st=S.partners[pid]||{};
+    const [x,y]=basePos[pid];
     const sleep=night, onBed=night && !!beds[i];
     html+='<div class="bpart'+(sleep?' sleep':'')+(onBed?' bed':'')+'" id="bp_'+pid+'" style="width:'+size+'px;height:'+size+'px;left:'+Math.round(x*cell+cell/2-size/2)+'px;top:'+Math.round(y*cell+cell/2-size*0.72)+'px" onclick="tapPartner(\''+pid+'\',event)">'+
-      partnerSVG(pid,pStage(pid),size,st.wear)+(sleep?'<span class="zz">💤</span>':'')+'</div>';
+      (pid==='nazomini'? nazomaMiniSVG(size) : pSVG(pid,size))+(sleep?'<span class="zz">💤</span>':'')+'</div>';
   });
   layer.innerHTML=html;
   if(_popPid) renderBasePop(_popPid);
@@ -2671,23 +3061,36 @@ function tapPartner(pid,ev){
   _popPid=pid; renderBasePop(pid);
   const el=document.getElementById('bp_'+pid); if(el){ el.classList.remove('munch'); void el.offsetWidth; el.classList.add('munch'); }
   const pop=document.getElementById('basePop');
-  pop.querySelector('.bpsay').textContent = S.night? 'むにゃむにゃ… ねむい…' : (timeGreetGame()+' '+pickLine('tap',pid));
+  pop.querySelector('.bpsay').textContent = S.night? 'むにゃむにゃ… ねむい…' : pid==='nazomini'? MINI_LINES[Math.floor(Math.random()*MINI_LINES.length)] : (timeGreetGame()+' '+pickLine('tap',pid));
 }
 function timeGreetGame(){ const ph=phaseOf(); return ph==='asa'?'おはよう！': ph==='yu'?'もうすぐ 夜だね。':'こんにちは！'; }
 function renderBasePop(pid){
-  const pop=document.getElementById('basePop'), P=partnerById(pid), st=S.partners[pid]; if(!P||!st){ closeBasePop(); return; }
+  const pop=document.getElementById('basePop');
+  if(pid==='nazomini') return renderMiniPop(pop);
+  const P=partnerById(pid), st=S.partners[pid]; if(!P||!st){ closeBasePop(); return; }
   const pos=basePos[pid]||[0,0], cell=_baseCell;
-  const favN=S.food.fav[P.fav.id]||0;
+  const favN=S.food.fav[P.fav.id]||0, P2=fzOf(pid)? partnerById(fzOf(pid)) : null, favN2=P2? (S.food.fav[P2.fav.id]||0) : 0;
   const keepSay = pop.dataset.pid===pid && pop.querySelector('.bpsay') ? pop.querySelector('.bpsay').textContent : '';
   pop.dataset.pid=pid;
   pop.innerHTML='<button class="bpx" onclick="closeBasePop()">×</button><div class="bpn">'+pName(pid)+'<small>'+PET_STAGES[pStage(pid)].name+'</small></div>'+
     '<div class="bpsay">'+keepSay+'</div>'+
     '<div class="bpbtn"><button onclick="feedPartner(\''+pid+'\',\'gohan\')" '+((S.food.gohan||0)<1?'disabled':'')+'>'+GOHAN.icon+' ご飯 '+(S.food.gohan||0)+'</button>'+
-    '<button class="fav" onclick="feedPartner(\''+pid+'\',\'fav\')" '+(favN<1?'disabled':'')+'>'+P.fav.icon+' 好物 '+favN+'</button></div>';
+    '<button class="fav" onclick="feedPartner(\''+pid+'\',\'fav\')" '+(favN<1?'disabled':'')+'>'+P.fav.icon+' 好物 '+favN+'</button>'+
+    (P2? '<button class="fav" onclick="feedPartner(\''+pid+'\',\'fav2\')" '+(favN2<1?'disabled':'')+'>'+P2.fav.icon+' 好物 '+favN2+'</button>' : '')+'</div>';
   const W=parseInt(document.getElementById('baseWrap').style.width,10)||300;
   const left=Math.max(0,Math.min(W-200, pos[0]*cell+cell/2-100));
   const top=pos[1]*cell - 6;
   pop.style.left=left+'px'; pop.style.top=top+'px';
+  pop.classList.add('on'); pop.classList.toggle('below', pos[1]<2);
+  if(pos[1]<2) pop.style.top=(pos[1]*cell+cell+cell*0.5)+'px';
+}
+function renderMiniPop(pop){
+  const pos=basePos.nazomini||[0,0], cell=_baseCell;
+  const keepSay = pop.dataset.pid==='nazomini' && pop.querySelector('.bpsay') ? pop.querySelector('.bpsay').textContent : '';
+  pop.dataset.pid='nazomini';
+  pop.innerHTML='<button class="bpx" onclick="closeBasePop()">×</button><div class="bpn">小さなナゾーマ<small>もと魔王</small></div><div class="bpsay">'+escH(keepSay)+'</div>';
+  const W=parseInt(document.getElementById('baseWrap').style.width,10)||300;
+  pop.style.left=Math.max(0,Math.min(W-200, pos[0]*cell+cell/2-100))+'px'; pop.style.top=(pos[1]*cell-6)+'px';
   pop.classList.add('on'); pop.classList.toggle('below', pos[1]<2);
   if(pos[1]<2) pop.style.top=(pos[1]*cell+cell+cell*0.5)+'px';
 }
@@ -2702,6 +3105,554 @@ function renderBaseFoes(){
 }
 function playPop(on){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.currentTime; tone(t, on?520:380, 0.08,'square',0.06); }
 
+/* ================= 合体と分裂（段階3） =================
+   ・合体できるのは2体まで。どちらも「こども」以上（成長400以上）。合体した相棒どうしは合体できない。
+   ・合体した相棒は、えらんだ相棒（host）の場所に入る。もう1体（b）は かくれる。
+     S.partners[host].fz = {b, ga, gb}（合体したときの それぞれの成長）
+   ・名前は2体の名前を合わせたもの（マグネン＋ピカリン＝マグピカ）。絵は2体の色と特ちょうを合わせる。
+   ・とくぎは2つ。成長は2体の合計（ご飯の成長は host.g にたまる）。
+   ・分裂はいつでもできる。合体中にふえた成長（host.g − ga）を半分ずつ分ける。
+     へっていたら（3連続まちがいなど）合体前にもどす。合体前より へることはない。
+   ・合体中の進化ではメダルは出ない。分裂したとき、それぞれの相棒が進化していれば、その段階の数だけメダル。 */
+const FUSE_NEED=400;
+function fzOf(pid){ const st=S.partners[pid]; return (st && st.fz && st.fz.b && S.partners[st.fz.b])? st.fz.b : null; }
+function hostOf(pid){ for(const id in S.partners){ const st=S.partners[id]; if(st && st.fz && st.fz.b===pid) return id; } return null; }
+function isHidden(pid){ return !!hostOf(pid); }
+/* 画面に出る相棒（合体して かくれている相棒をのぞく） */
+function activeList(){ return joinedList().filter(P=>!isHidden(P.id)); }
+function growTotal(pid){ const st=S.partners[pid]; if(!st) return 0; const b=fzOf(pid); return (st.g||0)+(b? (S.partners[b].g||0) : 0); }
+function stageFromG(g){ let s=0; PET_STAGES.forEach((p,i)=>{ if(g>=p.need && i<ULT_IDX) s=i; }); return s; }
+function fuseHead(n){ const a=[...n]; if(a.length<=2) return n; const k=/[ァィゥェォッャュョヮぁぃぅぇぉっゃゅょゎー]/.test(a[1])? 3 : 2; return a.slice(0,k).join(''); }
+function fuseName(a,b){ return fuseHead(baseName(a))+fuseHead(baseName(b)); }
+function skillTxt(pid){ const P=partnerById(pid), b=fzOf(pid); return (P?P.skill.txt:'')+(b? '／'+partnerById(b).skill.txt : ''); }
+/* いまの すがたで 相棒をかく（合体・きせかえ・育ちを ぜんぶ入れる） */
+function pSVG(pid,size,opt){ const st=S.partners[pid]||{}; return partnerSVG(pid,pStage(pid),size,st.wear,Object.assign({fuse:fzOf(pid)},opt||{})); }
+function canFuse(pid){ const st=S.partners[pid]; return !!(st && !st.fz && !isHidden(pid) && (st.g||0)>=FUSE_NEED); }
+function fuseCandidates(pid){ return activeList().map(P=>P.id).filter(id=>id!==pid && canFuse(id)); }
+
+/* ---- 合体の画面 ---- */
+let _fuseHost=null, _fuseAfter=null;
+function openFuse(pid,after){
+  _fuseHost=pid; _fuseAfter=after||null;
+  const cand=fuseCandidates(pid);
+  let h='<h3 class="pop">🧬 '+baseName(pid)+'と 合体する</h3>';
+  if(!canFuse(pid)) h+='<p class="fnote">合体できるのは「こども」（成長'+FUSE_NEED+'）より 大きく そだった 相棒だけだよ。</p>';
+  else if(!cand.length) h+='<p class="fnote">いっしょに 合体できる 相棒が いないよ。<br>もう1体を「こども」（成長'+FUSE_NEED+'）まで そだてよう。</p>';
+  else {
+    h+='<p class="fnote">合体すると とくぎが 2つになり、成長は 2体の合計になるよ。分裂すれば いつでも もとの 2体に もどる（育ちは へらない）。</p><div class="plist">';
+    cand.forEach(id=>{ const P=partnerById(id);
+      h+='<button class="pitem" onclick="confirmFuse(\''+id+'\')"><div class="psv">'+pSVG(id,48)+'</div>'+
+        '<div class="pit"><b>'+baseName(id)+' → 「'+fuseName(pid,id)+'」</b><small>'+PET_STAGES[pStage(id)].name+'　'+P.skill.txt+'</small></div></button>'; });
+    h+='</div>';
+  }
+  h+='<div class="row"><button class="ok" onclick="closeFuse()">とじる</button></div>';
+  document.getElementById('fuseBox').innerHTML=h;
+  document.getElementById('fuseModal').classList.add('on');
+}
+function closeFuse(){ document.getElementById('fuseModal').classList.remove('on'); }
+function confirmFuse(b){
+  const a=_fuseHost; if(!a||!b) return;
+  if(!confirm(baseName(a)+'と '+baseName(b)+'を 合体させて「'+fuseName(a,b)+'」に する？（分裂すれば いつでも もどせるよ）')) return;
+  closeFuse();
+  if(doFuse(a,b)) playFuseFx(a,b,_fuseAfter);
+}
+function doFuse(a,b){
+  if(!canFuse(a) || !canFuse(b) || a===b) return false;
+  const sa=S.partners[a], sb=S.partners[b];
+  sa.fz={b:b, ga:sa.g||0, gb:sb.g||0};
+  /* つれていく相棒：合体した相棒は、2体のうち前のほうの枠に入る */
+  const ia=S.party.indexOf(a), ib=S.party.indexOf(b);
+  if(ib>=0){ const slot=(ia>=0)? Math.min(ia,ib) : ib; if(ia>=0) S.party[ia]=null; S.party[ib]=null; S.party[slot]=a; }
+  S.stats.fuse=(S.stats.fuse||0)+1;
+  fixS(); save();
+  return true;
+}
+function doSplit(a){
+  const sa=S.partners[a]; if(!sa||!sa.fz) return null;
+  const fz=sa.fz, b=fz.b, sb=S.partners[b];
+  const extra=Math.max(0,(sa.g||0)-fz.ga), ha=Math.floor(extra/2), hb=extra-ha;
+  sa.g=fz.ga+ha; sb.g=fz.gb+hb; sa.fz=null;
+  /* 合体中に それぞれが進化していたら、その段階の数だけメダル */
+  const up=Math.max(0,stageFromG(sa.g)-stageFromG(fz.ga)) + Math.max(0,stageFromG(sb.g)-stageFromG(fz.gb));
+  S.medals=(S.medals||0)+up;
+  /* もどった相棒は、あいている おうえんの枠へ */
+  if(!S.party.includes(b)){ const e=S.party.indexOf(null,1); if(e>0) S.party[e]=b; }
+  fixS();
+  const ults=checkUlt();
+  save();
+  return {a:a, b:b, ga:ha, gb:hb, medals:up, ults:ults};
+}
+function askSplit(a){
+  const b=fzOf(a); if(!b) return;
+  if(!confirm('「'+pName(a)+'」を 分裂させて、'+baseName(a)+'と '+baseName(b)+'に もどす？')) return;
+  const r=doSplit(a); if(!r) return;
+  playSplit(); confettiRain(14);
+  let msg='🔀 '+baseName(a)+'と '+baseName(b)+'に もどったよ';
+  if(r.ga+r.gb>0) msg+='（合体中の成長を 半分ずつ：+'+r.ga+'・+'+r.gb+'）';
+  if(r.medals) msg+='　進化していた！ 🎖+'+r.medals;
+  toast(msg);
+  if(r.ults.length){ playUltimate(); confettiRain(40); grantPending(()=>{}); }
+  refreshHud(); renderPet();
+}
+
+/* ---- 合体の演出 ---- */
+function playFuseFx(a,b,after){
+  const el=document.getElementById('fuseFx');
+  const sa=S.partners[a]; const fz=sa.fz;
+  /* 合体前の すがた（それぞれの成長で） */
+  const left=partnerSVG(a,stageFromG(fz.ga),96,sa.wear), right=partnerSVG(b,stageFromG(fz.gb),96,(S.partners[b]||{}).wear);
+  el.innerHTML='<div class="fxin"><div class="fxl">'+left+'</div><div class="fxr">'+right+'</div><div class="fxflash"></div>'+
+    '<div class="fxnew">'+pSVG(a,150)+'<b>「'+pName(a)+'」</b><small>とくぎ：'+skillTxt(a)+'</small></div>'+
+    '<button class="nextbtn show purple" onclick="closeFuseFx()">やったー！</button></div>';
+  el.classList.add('on');
+  el._after=after;
+  playFuse();
+  setTimeout(()=>confettiRain(30),900);
+}
+function closeFuseFx(){ const el=document.getElementById('fuseFx'); el.classList.remove('on'); const f=el._after; el._after=null;
+  if(typeof f==='function') f(); else if(document.getElementById('scrPet').classList.contains('on')){ petSel=_fuseHost||petSel; renderPet(); } refreshHud(); }
+function playFuse(){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.currentTime;
+  [392,494,587,784].forEach((f,i)=>tone(t+i*0.09,f,0.18,'triangle',0.09));
+  [330,415,494,659].forEach((f,i)=>tone(t+i*0.09,f,0.18,'sine',0.06));
+  [523,659,784,1047].forEach(f=>tone(t+0.55,f,0.9,'sine',0.07));
+  [1319,1568].forEach((f,i)=>tone(t+0.8+i*0.1,f,0.4,'triangle',0.07)); }
+function playSplit(){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.currentTime;
+  [784,659].forEach((f,i)=>tone(t+i*0.12,f,0.2,'triangle',0.1)); [523,659].forEach((f,i)=>tone(t+0.3+i*0.1,f,0.25,'sine',0.08)); }
+
+/* ================= 勇者の物語（段階3） =================
+   勇者の名前は、この端末の保存（rikaquest_v7）の中だけに入れる。index.html には書かない。
+   文の中の {name} は勇者の名前、{rio} は はじまりの相棒の名前に おきかえる。 */
+function escH(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function heroName(){ return S.hero.name || 'ゆうしゃ'; }
+function fillStory(t){ return escH(t).replace(/\{name\}/g, escH(heroName())).replace(/\{rio\}/g, escH(baseName('rio'))); }
+
+/* ---- はじまり（約10行） ---- */
+const STORY_INTRO=[
+ {w:'narr', t:'ここは 理科の国「サイエンシア」。'},
+ {w:'narr', t:'魔王ナゾーマが、地方を まもる 精霊たちに のろいを かけた。のろわれた 精霊は ボスに なり、地方は「わからないこと」で いっぱいに なってしまった。'},
+ {w:'rio', t:'{name}！ ぼくは きみの はじまりの 相棒、{rio}だよ。'},
+ {w:'rio', t:'敵は 理科の 問題を 出してくる。ぼくを 答えの カードへ スワイプして、正しい 答えで たおそう！'},
+ {w:'rio', t:'地方の ボスを「ふつう」で たおすと、精霊の のろいが とけて なかまに なるんだ。'},
+ {w:'rio', t:'問題に 正解すると、ブロックと ご飯が もらえるよ。ご飯を 食べると ぼくたちは 大きく そだつ。'},
+ {w:'rio', t:'ここが ぼくたちの 拠点の 広場。ブロックを おいて、すてきな 場所に しようね。'},
+ {w:'rio', t:'でも 夜に なると、敵が 拠点に やってくる。まちがえた 問題を 持ってくるから、もう一度 答えて やっつけよう。'},
+ {w:'rio', t:'さあ、{name}。いっしょに 行こう！'}
+];
+/* ---- 章の入口（3文）と、精霊のお礼（1文） ---- */
+const CH_STORY={
+ jishaku:{open:['てつの谷は、じしゃくの 力で にぎわう 谷だった。','ところが マグネンの のろいで、くぎも なべも くっついたまま はなれない！','じしゃくの ひみつを 答えて、マグネンを 目ざめさせよう。'],
+   thanks:'ありがとう！ N極と S極みたいに、ぼくたち ぴったりの コンビだね！'},
+ chou:{open:['キャベツ畑には、モンシロチョウが たまごを うみに やってくる。','でも ひらりんの のろいで、よう虫が さなぎに なれず こまっている。','チョウの そだち方を 答えて、のろいを とこう。'],
+   thanks:'ひらり〜！ これで みんな、さなぎから チョウに なれるよ。ありがとう！'},
+ konchu:{open:['ぞうき林は、こん虫たちの 大きな すみか。','バッタロウの のろいで、虫たちは 自分の 体の つくりを わすれてしまった。','頭・むね・はらの ひみつを 答えて、思い出させよう！'],
+   thanks:'ピョーン！ 体が かるく なった！ これからは きみと いっしょに とぶよ！'},
+ haru:{open:['さくら野は、春に なると 花と 生き物で いっぱいに なる 野原。','ところが さくらっぴの のろいで、いつまでも 冬のように さむいまま。','春の 生き物の ことを 答えて、春を よびもどそう。'],
+   thanks:'あったかい〜！ 春が もどってきたよ。いっしょに お花見しようね！'},
+ taiyo:{open:['ひかりの丘では、太陽が 東から のぼり、南の 空を 通って 西に しずむ。','でも ひなたんの のろいで、丘の 人たちは 方角が わからなく なった。','太陽の 動きを 答えて、丘に 光を とりもどそう。'],
+   thanks:'ぽかぽか〜！ 太陽の 通り道が また 見えるように なったよ。ありがとう！'},
+ micro:{open:['ミクロの森には、目に 見えない ほど 小さな 生き物が たくさん いる。','ミクロンの のろいで、けんびきょうが くもって 何も 見えなく なった。','正しい 使い方を 答えて、小さな せかいを のぞこう。'],
+   thanks:'よく 見える！ 小さな ものほど おもしろいのだ。ありがとう！'},
+ oto:{open:['ひびきの洞くつでは、声が きれいに ひびく。','でも おとまるの のろいで、どんな 音も 聞こえない しずかな 洞くつに なってしまった。','音の ひみつを 答えて、ひびきを とりもどそう。'],
+   thanks:'ドレミ〜♪ 音が もどった！ きみの 答え、よく ひびいたよ！'},
+ hikari:{open:['かがみの塔は、かがみで 日光を はね返して 町を てらす 塔。','ピカリンの のろいで、光が とどかず 町が くらく なった。','光の 進み方を 答えて、塔に 光を ともそう。'],
+   thanks:'ピカッ！ 光が まっすぐ とどいた！ きみは 光の 勇者だね！'},
+ tsuki:{open:['月夜の湖には、日に よって ちがう 形の 月が うつる。','ところが つきうさの のろいで、空の 月が 見えなく なった。','月の 動きと 形を 答えて、月を よびもどそう。'],
+   thanks:'満月の 光だ！ これで また 月見が できるよ。ありがとう！'},
+ mizu:{open:['こおりの山では、水が 氷に なったり 水じょう気に なったりする。','でも しずくんの のろいで、山じゅうが かちかちに こおってしまった。','水の すがたの ひみつを 答えて、山を とかそう。'],
+   thanks:'ぽちゃん！ やっと とけた〜。0℃と 100℃、わすれないでね！'},
+ kuki:{open:['あわの泉では、空気の あわが ぷくぷく わき出している。','ぷくぷくの のろいで、空気も 水も とじこめられて 動けない。','空気と 水の せいしつを 答えて、泉を すくおう。'],
+   thanks:'ぷくぷく〜！ 自由に なれた！ ぎゅっと おすと ちぢむのは 空気だよ！'},
+ doubutsu:{open:['いきもの島には、魚や かえるや 鳥など、いろいろな 動物が くらしている。','メダカンの のろいで、動物たちは 自分の なかまが わからなく なった。','動物の なかま分けを 答えて、島に えがおを とりもどそう。'],
+   thanks:'すいすい〜！ みんな なかまを 思い出したよ。ありがとう！'},
+ hikage:{open:['かげの町では、日なたと 日かげを 上手に 使って くらしている。','かげぼうの のろいで、かげが ばらばらの 向きに のびて 大さわぎ。','かげと 太陽の ひみつを 答えて、町を 元に もどそう。'],
+   thanks:'かげは 太陽の 反対がわ。思い出したよ。ひんやり ありがとう！'},
+ undo:{open:['はしる原っぱは、みんなが かけっこを する 広い 原っぱ。','ドッキンの のろいで、みんな 体の 動かし方を わすれてしまった。','ほねや きん肉、こきゅうの ことを 答えて、元気を とりもどそう！'],
+   thanks:'ドキドキ！ 心ぞうが 元気に 動いてる！ いっしょに 走ろう！'},
+ hechima:{open:['つるの畑では、ヘチマの つるが 空に むかって のびている。','つるりんの のろいで、つるが からまって 花も 実も できない。','ヘチマの そだち方を 答えて、畑を すくおう。'],
+   thanks:'くるくる〜！ つるが のびてきた！ め花が 実に なるよ。ありがとう！'},
+ natsu:{open:['ほたる川では、夏の 夜に ホタルが 光り、空には 夏の 星が かがやく。','ほたるんの のろいで、ホタルの 光も 星の 光も 消えてしまった。','夏の 生き物と 星を 答えて、夜空を とりもどそう。'],
+   thanks:'ピカッ、ピカッ！ ベガも アルタイルも デネブも 見える！ ありがとう！'},
+ mukashi:{open:['かまどの里では、昔ながらの くふうで くらしている。','かまどんの のろいで、かまどの 火が つかず、ご飯が たけない。','昔の くらしの ちえを 答えて、里に 火を ともそう。'],
+   thanks:'ぽっ！ 火が ついた！ ほかほかの ご飯、いっしょに 食べよう！'}
+};
+/* ---- 城（中ボス・魔王） ---- */
+const CASTLE_STORY={
+ shiro1:{
+  appear:[{w:'narr',t:'4年生の前半、17の地方の 精霊が みんな 目を さました！'},{w:'narr',t:'そのとき、空に 大きな 城が うかびあがった。「はてなの城」だ！'},{w:'rio',t:'ナゾーマの 手下が いるみたい。マップの いちばん下から 行けるよ、{name}！'}],
+  entry:['はてなの城を まもるのは、ナゾーマの 手下 ハテナイト。','4年生の前半で 学んだ ことを、ぜんぶ ためしてくる。','ふつうの 問題6問（第1形態）と、鬼の 問題6問（第2形態）に 答えて たおそう！'],
+  forms:[
+   [{w:'hatenite',t:'よくぞ 来たな、勇者{name}！ わたしは ナゾーマさまの 手下、ハテナイト！'},{w:'hatenite',t:'太陽、月、水、空気、体、ヘチマ、夏、昔の くらし……'},{w:'hatenite',t:'わからないことで、おまえの 頭を いっぱいに してやる！'}],
+   [{w:'hatenite2',t:'ぐぬぬ… なかなか やるな！'},{w:'hatenite2',t:'では これなら どうだ！ 鬼の 問題で しょうぶだ！'},{w:'hatenite2',t:'よろいの 本気、見せてやる！'}]
+  ],
+  defeat:[{w:'hatenite2',t:'ば、ばかな… わからないことが どんどん 消えていく…！'},{w:'hatenite2',t:'おぼえていろ… ナゾーマさまは、この先の 地方の むこうに いらっしゃる…！'}],
+  epilogue:[{w:'narr',t:'ハテナイトは、遠くの 空へ にげていった。'},{w:'rio',t:'やったね、{name}！ 4年生の前半の 問題、ばっちりだ！'},{w:'rio',t:'でも 魔王ナゾーマは、まだ 見たことのない 地方の むこうに いるみたい。'},{w:'rio',t:'新しい 地方が ふえたら、また いっしょに 行こう！'},{w:'narr',t:'称号「はてなの城の勇者」を 手に入れた！'}],
+  again:[{w:'hatenite2',t:'くっ… また まけた…！ つぎは ちがう 問題で しょうぶだ！'}]
+ },
+ nazoma:{
+  appear:[{w:'narr',t:'34の地方の 精霊が、みんな なかまに なった！'},{w:'narr',t:'空が 赤く そまり、ナゾーマ城が すがたを あらわした…！'},{w:'rio',t:'いよいよ 魔王ナゾーマとの さいごの たたかいだ！ 合体の 力も ひつようだよ、{name}！'}],
+  entry:['魔王ナゾーマは、3つの すがたで たたかう。','第3形態は 強い バリアを はっていて、合体した 相棒が 主役でないと こうげきが とどかない。','ふつう・鬼・地獄の 問題、6問ずつ。相棒と 力を 合わせよう！'],
+  forms:[
+   [{w:'nazoma1',t:'ようこそ、勇者{name}。わたしが 魔王ナゾーマだ。'},{w:'nazoma1',t:'この世界の「わからないこと」は、すべて わたしの 力に なる。'},{w:'nazoma1',t:'さあ、おまえの「わからない」を わたしに よこせ！'}],
+   [{w:'nazoma2',t:'ほう… わたしの 問題に 答えるとは。'},{w:'nazoma2',t:'ならば 本当の すがたを 見せてやろう！'},{w:'nazoma2',t:'つばさの 力で、鬼の 問題を ふらせてやる！'}],
+   [{w:'nazoma3',t:'まだだ… まだ おわらんぞ！'},{w:'nazoma3',t:'この バリアは、ひとりの 力では ぜったいに やぶれない！'},{w:'nazoma3',t:'地獄の 問題で、すべてを はてなに してやる！'}]
+  ],
+  barrier:[{w:'nazoma3',t:'ふはは！ バリアに はじかれて、こうげきが とどかないぞ！'},{w:'rio',t:'合体した 相棒が 主役なら、バリアを やぶれるよ！'}],
+  defeat:[{w:'nazoma3',t:'わからないことが… ぜんぶ… わかってしまった…'},{w:'nazoma3',t:'わたしの 力が… 消えていく…！'}],
+  epilogue:[
+   {w:'narr',t:'魔王ナゾーマは、みんなの「わからないこと」を あつめて 力に していた。'},
+   {w:'narr',t:'でも {name}が ひとつずつ 答えたので、その 力は すっかり なくなった。'},
+   {w:'narr',t:'ポン！ ナゾーマは 小さな すがたに なってしまった。'},
+   {w:'nazomini',t:'…わからないことが わかるのって、ちょっと たのしいな。'},
+   {w:'narr',t:'空の 赤い 色が 消え、サイエンシアに 青空が もどった。'},
+   {w:'narr',t:'精霊たちが 拠点に あつまって、大きな お祝いを はじめた。'},
+   {w:'rio',t:'{name}、ここまで いっしょに 来てくれて ありがとう！'},
+   {w:'narr',t:'小さな ナゾーマも、拠点に すみつく ことに なった。'},
+   {w:'narr',t:'称号「りかの勇者」を 手に入れた！'},
+   {w:'narr',t:'ナゾーマ城には、これからも 何度でも いどめる。毎回 ちがう 問題が 出るよ。'}
+  ],
+  again:[{w:'nazomini',t:'（拠点から）また 来たのか… 問題を 出すのは たのしいのだ！'}]
+ }
+};
+/* 拠点に すみついた 小さなナゾーマの セリフ */
+const MINI_LINES=['…わからないこと、あるか？ いっしょに しらべるぞ。','わたしは もう 悪い ことは しない。…たぶん。','クイズを 出すのは すきなのだ。','夜の 敵は、わたしの むかしの 手下…。まちがえた 問題を 持ってくるのだ。','ご飯？ わたしは「わかった！」が ごちそうだ。'];
+
+/* ---- お話の画面 ---- */
+let _story=null;
+function storyWho(w){
+  if(w==='narr') return {n:'', svg:'<div class="stbook">📖</div>'};
+  if(w==='rio'){ const st=S.partners.rio||{g:0}; return {n:baseName('rio'), svg:(fzOf('rio')? pSVG('rio',110) : partnerSVG('rio',stageFromG(st.g||0),110,st.wear))}; }
+  if(w==='hatenite'||w==='hatenite2') return {n:'ハテナイト', svg:hateniteSVG(120,w==='hatenite2'?2:1)};
+  if(w==='nazoma1'||w==='nazoma2'||w==='nazoma3') return {n:'魔王ナゾーマ', svg:nazomaSVG(124,+w.slice(-1),false)};
+  if(w==='nazomini') return {n:'小さなナゾーマ', svg:nazomaMiniSVG(96)};
+  if(partnerById(w)) return {n:baseName(w), svg:(joined(w)? pSVG(w,100) : partnerSVG(w,0,100))};
+  return {n:'', svg:''};
+}
+function storyPlay(pages,done){
+  _story={pages:pages.slice(), i:0, done:done};
+  document.getElementById('storyModal').classList.add('on');
+  storyRender();
+}
+function storyRender(){
+  const p=_story.pages[_story.i], who=storyWho(p.w);
+  document.getElementById('stImg').innerHTML=who.svg;
+  const nm=document.getElementById('stWho'); nm.textContent=who.n; nm.style.display=who.n?'':'none';
+  document.getElementById('stTxt').innerHTML=fillStory(p.t);
+  document.getElementById('stNext').textContent = _story.i<_story.pages.length-1? 'つぎへ ▶' : 'とじる';
+  document.getElementById('storyBox').className='storybox '+(p.w==='narr'?'narr':p.w.startsWith('nazoma')||p.w.startsWith('hatenite')?'boss':'');
+}
+function storyNext(){
+  if(!_story) return;
+  if(_story.i<_story.pages.length-1){ _story.i++; storyRender(); return; }
+  const done=_story.done; _story=null;
+  document.getElementById('storyModal').classList.remove('on');
+  if(typeof done==='function') done();
+}
+function storyOpen(){ return !!_story; }
+
+/* ---- 勇者の名前 ---- */
+let _nameAfter=null;
+function openNameModal(after){
+  _nameAfter=after||null;
+  const inp=document.getElementById('heroNameIn'); inp.value=S.hero.name||'';
+  document.getElementById('nameModal').classList.add('on');
+  setTimeout(()=>{ try{ inp.focus(); }catch(e){} },120);
+}
+function submitHeroName(){
+  const v=cleanName(document.getElementById('heroNameIn').value||'');
+  if(!v){ toast('なまえを 入れてね（8文字まで）'); return; }
+  S.hero.name=v; save();
+  document.getElementById('nameModal').classList.remove('on');
+  renderTitleHero();
+  const f=_nameAfter; _nameAfter=null; if(typeof f==='function') f();
+}
+function changeHeroName(){
+  const v=cleanName(document.getElementById('setHeroName').value||'');
+  if(!v){ toast('なまえを 入れてね（8文字まで）'); return; }
+  S.hero.name=v; save(); renderTitleHero(); toast('⚔️ 勇者の なまえを「'+v+'」に したよ');
+}
+function heroTitle(){ const t=S.titles.length? TITLES.find(x=>x.id===S.titles[S.titles.length-1]) : null; return t? t.name : ''; }
+function renderTitleHero(){
+  const el=document.getElementById('titleHero'); if(!el) return;
+  el.innerHTML = S.hero.name? ('勇者 <b>'+escH(S.hero.name)+'</b>'+(heroTitle()? '<span class="ttl">「'+escH(heroTitle())+'」</span>' : '')) : '';
+  const si=document.getElementById('setHeroName'); if(si) si.value=S.hero.name||'';
+}
+/* 章の入口の お話 */
+function chapterStoryHTML(ch){
+  const st=CH_STORY[ch.id]; if(!st) return '';
+  const sp=spiritOf(ch.id), jn=sp&&joined(sp.id);
+  S.story.seen[ch.id]=1;
+  if(jn) return '<div class="estory done"><p>'+escH(st.open[0])+'</p><p class="thx">'+escH(sp.name)+'「'+escH(st.thanks)+'」</p></div>';
+  return '<div class="estory">'+st.open.map(t=>'<p>'+escH(t)+'</p>').join('')+'</div>';
+}
+function joinThanks(pid){ const P=partnerById(pid); const st=P&&P.ch? CH_STORY[P.ch] : null; return st? st.thanks : 'ありがとう！'; }
+
+/* ================= ボスの城（段階3） =================
+   ・はてなの城（中ボス ハテナイト）：4年上の17章の「ふつう」（または「全部」）を ぜんぶクリアすると出る。
+     第1形態＝ふつう6問、第2形態＝鬼6問。問題は 第19回（きその定着(2)）の範囲から作った36問から 毎回ちがう6問ずつ。
+   ・ナゾーマ城（魔王ナゾーマ）：34章 ぜんぶの「ふつう」をクリアすると出る（4年下の問題を足すまでは出ない）。
+     第1形態＝ふつう6問、第2形態＝鬼6問、第3形態＝地獄6問。問題は全章から。第3形態は 合体した相棒が主役でないと こうげきが通らない。
+   ・城では「よけた」問題は ボスが あとで もう一度 出す。何度でも いどめる。 */
+function chNormal(id){ const r=chRec(id); return r.n>0 || r.a>0; }
+function g4aChapters(){ return GRADES.g4.chapters.filter(c=>c.no<=17); }
+function castleById(id){ return CASTLES.find(c=>c.id===id); }
+function castleOpen(id){
+  if(id==='shiro1') return g4aChapters().every(c=>c.qs.length && chNormal(c.id));
+  if(id==='nazoma') return allChapters().every(c=>c.qs.length && chNormal(c.id));
+  return false;
+}
+function castleLeft(id){ const list= id==='shiro1'? g4aChapters() : allChapters(); return list.filter(c=>!(c.qs.length && chNormal(c.id))).length; }
+function castlePool(c,d){
+  if(c.id==='nazoma'){ let a=(c.qs||[]).filter(q=>q.d===d); playableChapters().forEach(ch=>{ a=a.concat(ch.qs.filter(q=>q.d===d)); }); return a; }
+  return (c.qs||[]).filter(q=>q.d===d);
+}
+
+/* ---- マップの城 ---- */
+function castleCardHTML(id){
+  const c=castleById(id), open=castleOpen(id), w=S.castle[id].w;
+  const icon='<div class="icn castleicn">'+castleSVG(id,!open,44)+'</div>';
+  if(!open){
+    const why = id==='shiro1'? '4年上の 17の地方を「ふつう」で ぜんぶ クリアすると あらわれる（あと '+castleLeft(id)+'こ）'
+      : '4年下の 地方が ふえて、34の地方を ぜんぶ クリアすると あらわれる';
+    return '<div class="stage castle locked">'+icon+'<div class="body"><div class="no">'+c.title+'</div><h3>？？？の城</h3><div class="cwhy">'+why+'</div></div></div>';
+  }
+  return '<div class="stage castle'+(w?' done':'')+'" onclick="openCastle(\''+id+'\')">'+icon+
+    '<div class="body"><div class="no">'+c.title+'　'+(w?'🏆 '+w+'回 たおした':'まだ たおしていない')+'</div><h3>'+c.region+'</h3><div class="cwhy">'+c.bossName+'が 待っている！</div></div>'+
+    '<button class="go">'+(w?'もう一度':'いどむ')+'</button></div>';
+}
+/* 城が はじめて あらわれたときの お話（マップを開いたとき） */
+function maybeCastleAppear(){
+  if(storyOpen()) return false;
+  if(castleOpen('shiro1') && !S.story.castle1){ S.story.castle1=true; save(); playBossAppear(); storyPlay(CASTLE_STORY.shiro1.appear, ()=>renderMap()); return true; }
+  if(castleOpen('nazoma') && !S.story.castle2){ S.story.castle2=true; save(); playBossAppear(); storyPlay(CASTLE_STORY.nazoma.appear, ()=>renderMap()); return true; }
+  return false;
+}
+
+/* ---- 城の入口 ---- */
+let entryCastle=null;
+function openCastle(id){
+  if(S.night){ toast('🌙 夜のあいだは 城に 行けないよ。拠点で 夜の敵を たおそう！'); goBase(); return; }
+  if(!castleOpen(id)) return;
+  entryCastle=castleById(id);
+  renderCastleEntry(); show('scrEntry'); setNav('map'); navShow(true);
+}
+function renderCastleEntry(){
+  const c=entryCastle, st=CASTLE_STORY[c.id], rec=S.castle[c.id];
+  const bossSvg = c.id==='shiro1'? hateniteSVG(92,1) : nazomaSVG(92,1,false);
+  let h='<div class="entryhead castlehead" style="background:linear-gradient(135deg,'+c.color+',#ffffff)">'+
+    '<div class="eno">'+c.title+'　'+(rec.w? '🏆 '+rec.w+'回 たおした' : '')+'</div><h2 class="pop">'+c.region+'</h2>'+
+    '<div class="espirit">'+bossSvg+'<p><b>'+c.bossName+'</b><br>'+st.entry.map(escH).join('<br>')+'</p></div></div>';
+  h+='<div class="esec">たたかいの ながれ</div><div class="cforms">';
+  c.forms.forEach((f,i)=>{ const pool=castlePool(c,f.d).length;
+    h+='<div class="cform"><b>第'+(i+1)+'形態</b><span>'+MODES[f.d].icon+' '+MODES[f.d].label+'の問題 '+f.n+'問</span><small>'+(f.fuse?'🧬 合体した相棒が 主役でないと たおせない':'（'+pool+'問の中から 毎回ちがう問題）')+'</small></div>'; });
+  h+='</div>';
+  /* つれていく相棒（章の入口と同じ） */
+  h+='<div class="esec">つれていく あいぼう</div><div class="eparty">';
+  const slotLab=['主役','おうえん','おうえん'];
+  S.party.forEach((pid,i)=>{
+    h+='<button class="pslot'+(i===0?' main':'')+'" onclick="openPicker('+i+')"><div class="psv">'+(pid? pSVG(pid,54) : '<div class="sil small">＋</div>')+'</div>'+
+      '<div class="psl">'+slotLab[i]+'</div><div class="psn">'+(pid?pName(pid):'えらぶ')+'</div>'+(pid?'<div class="psk">'+skillTxt(pid)+'</div>':'')+'</button>';
+  });
+  h+='</div>';
+  if(c.forms.some(f=>f.fuse)){
+    const okF=!!fzOf(S.party[0]);
+    h+='<div class="cwarn'+(okF?' ok':'')+'">'+(okF? '🧬 主役は 合体した相棒！ 第3形態の バリアを やぶれるよ' : '⚠️ 主役が 合体した相棒では ないよ。第3形態の前に 合体しよう（あいぼうの画面で 合体できる）')+'</div>';
+  }
+  h+='<button class="nextbtn show gobtn" onclick="startCastle(entryCastle.id)">城に のりこむ！ ⚔️</button>';
+  h+='<button class="nextbtn show subbtn" onclick="goMap()">マップへ もどる</button>';
+  document.getElementById('entryBody').innerHTML=h;
+}
+function startCastle(id){
+  const c=castleById(id); if(!c||!castleOpen(id)) return;
+  const st=CASTLE_STORY[id];
+  const queue=[];
+  c.forms.forEach((f,i)=>{
+    const qs=shuffle(castlePool(c,f.d)).slice(0,f.n);
+    if(!qs.length) return;
+    queue.push({kind:'boss', seg:i, form:i+1, castleBoss:c.boss, qs:qs, hp:qs.length, max:qs.length,
+      name:c.bossName+'（第'+(i+1)+'形態）', intro:st.forms[i]||null, needFuse:!!f.fuse, cursed:false});
+  });
+  if(!queue.length) return;
+  S.castle[id].t=(S.castle[id].t||0)+1; save();
+  beginBattle({chId:id, ch:c, mode:'n', queue:queue, night:false, castle:id});
+}
+/* 形態の はじめの セリフ・バリア（nextQuestion から呼ぶ。true のときは お話のあとで つづける） */
+function castleHook(enc,first){
+  if(!B || !B.castle) return false;
+  if(enc.intro && !enc.introShown){
+    enc.introShown=true; hideFb();
+    showBossOnly(enc);
+    playBossAppear();
+    storyPlay(enc.intro, ()=>nextQuestion(first));
+    return true;
+  }
+  if(enc.needFuse && !fzOf(B.party[0])){
+    hideFb(); showBossOnly(enc);
+    storyPlay(CASTLE_STORY.nazoma.barrier, ()=>openBarrier(first));
+    return true;
+  }
+  return false;
+}
+function showBossOnly(enc){
+  const ew=document.getElementById('bEnemy');
+  ew.className='enemy boss appear';
+  ew.innerHTML='<div class="esvg">'+castleBossSVG(enc,118)+'</div><div class="ename">👑 '+enc.name+'</div>';
+  document.getElementById('bQ').textContent='……';
+  for(let i=0;i<4;i++){ const c=document.getElementById('bc'+i); c.className='acard dim'; c.querySelector('span').textContent=''; }
+}
+function castleBossSVG(enc,size){
+  if(enc.castleBoss==='hatenite') return hateniteSVG(size, enc.form>=2?2:1);
+  return nazomaSVG(size, enc.form, enc.needFuse && !(B && fzOf(B.party[0])));
+}
+/* 第3形態のバリア：合体するか、にげるか */
+let _barrierFirst=false;
+function openBarrier(first){
+  _barrierFirst=first;
+  const main=B.party[0];
+  const pairs=activeList().map(P=>P.id).filter(canFuse);
+  let h='<h3 class="pop">🛡 ナゾーマの バリア</h3><p class="fnote">合体した 相棒が 主役でないと、こうげきが とどかない。</p>';
+  const fused=activeList().map(P=>P.id).filter(id=>fzOf(id));
+  if(fused.length){
+    h+='<div class="esec">合体している 相棒を 主役にする</div><div class="plist">';
+    fused.forEach(id=>{ h+='<button class="pitem" onclick="barrierUse(\''+id+'\')"><div class="psv">'+pSVG(id,48)+'</div><div class="pit"><b>'+pName(id)+'</b><small>'+skillTxt(id)+'</small></div></button>'; });
+    h+='</div>';
+  }
+  if(pairs.length>=2){
+    h+='<div class="esec">いま 合体する（主役にしたい 相棒を えらぶ）</div><div class="plist">';
+    pairs.forEach(id=>{ h+='<button class="pitem" onclick="barrierFuse(\''+id+'\')"><div class="psv">'+pSVG(id,48)+'</div><div class="pit"><b>'+pName(id)+'</b><small>'+PET_STAGES[pStage(id)].name+'</small></div></button>'; });
+    h+='</div>';
+  }
+  if(!fused.length && pairs.length<2) h+='<p class="fnote">「こども」（成長'+FUSE_NEED+'）より 大きい 相棒が 2体 いると 合体できるよ。ご飯で そだててから また 来よう。</p>';
+  h+='<div class="row"><button class="ng2" onclick="closeBarrier();quitCastleNow()">にげる</button></div>';
+  document.getElementById('fuseBox').innerHTML=h;
+  document.getElementById('fuseModal').classList.add('on');
+}
+function closeBarrier(){ document.getElementById('fuseModal').classList.remove('on'); }
+function setMainQuiet(pid){ const pa=S.party.slice(); const at=pa.indexOf(pid); if(at>0) pa[at]=pa[0]; else if(at<0 && pa[0]){ const e=pa.indexOf(null,1); if(e>0) pa[e]=pa[0]; } pa[0]=pid; S.party=pa; fixS(); save(); }
+function barrierUse(id){ closeBarrier(); setMainQuiet(id); resumeAfterFuse(); }
+function barrierFuse(id){ closeBarrier(); openFuse(id, ()=>{ if(fzOf(id)){ setMainQuiet(id); resumeAfterFuse(); } else openBarrier(_barrierFirst); }); }
+function resumeAfterFuse(){
+  if(!B) return;
+  B.party=S.party.slice(); const sk=partySkills(B.party); B.sk=sk;
+  renderPartnerInArena();
+  toast('🧬 '+pName(B.party[0])+'の 力で バリアが われた！');
+  nextQuestion(_barrierFirst);
+}
+function quitCastleNow(){ B=null; document.body.classList.remove('nightbattle'); const n=maybeStartNight(); goMap(); if(n) setTimeout(()=>toast('🌙 夜に なった！　夜の敵が 拠点に 来ている'),400); }
+
+/* ---- 城をクリア ---- */
+function finishCastle(){
+  const c=B.ch, id=c.id, rec=S.castle[id];
+  const firstWin=!rec.w;
+  rec.w=(rec.w||0)+1;
+  const asked=Object.keys(B.firstTry), first=asked.filter(k=>B.firstTry[k]).length;
+  const msgs=[];
+  /* 宝箱：毎回 金と星。はじめて たおしたら メダル（中ボス2・魔王5）と称号 */
+  addBlock('kin',1); addBlock('hoshi',1); B.gain.blocks.kin=(B.gain.blocks.kin||0)+1; B.gain.blocks.hoshi=(B.gain.blocks.hoshi||0)+1;
+  if(firstWin){
+    const md = id==='nazoma'? 5 : 2; S.medals+=md;
+    const tt = id==='nazoma'? 'rika' : 'hatena';
+    if(!S.titles.includes(tt)) S.titles.push(tt);
+    msgs.push('🏆 はじめて たおした！　メダル+'+md);
+    if(id==='nazoma') S.story.end=true;
+  }
+  S.stats.clear=(S.stats.clear||0)+1;
+  misProg('clear',1);
+  S.bestComboEver=Math.max(S.bestComboEver||0,B.bestCombo);
+  const ults=checkUlt(); checkMissions();
+  const nightNow=maybeStartNight();
+  fixS(); save(); refreshHud(); updateScene();
+  const R={castle:id, c:c, first:first, total:asked.length, xp:B.xp, combo:B.bestCombo, gain:B.gain, ults:ults, msgs:msgs, nightNow:nightNow, firstWin:firstWin};
+  B=null; hideFb();
+  const st=CASTLE_STORY[id];
+  playBossDown();
+  storyPlay(st.defeat.concat(firstWin? st.epilogue : st.again), ()=>grantPending(()=>showResult(R)));
+}
+function castleResultHTML(R){
+  let h='<div class="stars">🏆</div><div class="big pop">'+R.c.bossName+'を たおした！</div><div class="rsub">'+R.c.region+'　'+S.castle[R.castle].w+'回目の しょうり</div>';
+  h+='<div class="stat"><div>1回目で正解<b>'+R.first+'/'+R.total+'</b></div><div>けいけんち<b>+'+R.xp+'</b></div><div>さい高コンボ<b>'+R.combo+'</b></div></div>';
+  if(R.firstWin) h+='<div class="rsjoin"><div class="jsvg">'+(R.castle==='nazoma'? nazomaMiniSVG(80) : castleSVG(R.castle,false,80))+'</div><div><b>称号「'+escH(TITLES.find(t=>t.id===(R.castle==='nazoma'?'rika':'hatena')).name)+'」</b><br>はじめの画面に 出るよ。'+(R.castle==='nazoma'?'<br>小さなナゾーマが 拠点に すみついた！':'')+'</div></div>';
+  return h;
+}
+function playBossAppear(){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.currentTime; [196,185,175,165].forEach((f,i)=>tone(t+i*0.18,f,0.4,'sawtooth',0.05)); tone(t+0.75,131,0.8,'triangle',0.1); }
+function playBossDown(){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.currentTime; [262,330,392,523,659,784,1047].forEach((f,i)=>tone(t+i*0.09,f,0.3,'triangle',0.13)); [523,659,784].forEach(f=>tone(t+0.75,f,1.0,'sine',0.08)); }
+
+/* ---- 絵（すべて自作のSVG） ---- */
+function castleSVG(id,locked,size){
+  const s=size||60, dark=id==='nazoma';
+  const wall=locked?'#c9c2d6':(dark?'#5a3a7a':'#b9a6e8'), wall2=locked?'#a8a0b8':(dark?'#3a2050':'#8a72c8'), flag=dark?'#ff4b4b':'#ffd23d';
+  let g='<svg viewBox="0 0 60 60" width="'+s+'" height="'+s+'">';
+  g+='<rect x="10" y="26" width="40" height="26" fill="'+wall+'" stroke="'+wall2+'" stroke-width="2"/>';
+  [8,26,42].forEach(x=>{ g+='<rect x="'+x+'" y="16" width="10" height="36" fill="'+wall+'" stroke="'+wall2+'" stroke-width="2"/><path d="M'+(x-1)+' 17 l6 -9 6 9 z" fill="'+(dark?'#2a1238':'#6a52b0')+'"/>'; });
+  g+='<path d="M24 52 v-10 a6 6 0 0 1 12 0 v10 z" fill="'+wall2+'"/>';
+  g+='<line x1="31" y1="8" x2="31" y2="0" stroke="#5a4a3a" stroke-width="1.5"/><path d="M31 0 l9 2.5 -9 2.5 z" fill="'+flag+'"/>';
+  g+='<text x="30" y="38" text-anchor="middle" font-size="9" font-weight="900" fill="'+(locked?'#8a8298':'#fff')+'">？</text>';
+  return g+'</svg>';
+}
+function hateniteSVG(size,form){
+  const s=size||110, red=form>=2;
+  const arm=red?'#6a4a9a':'#7d86b8', arm2=red?'#3e2a66':'#4f5891', glow=red?'#ff5b5b':'#ffe27a';
+  let g='<svg viewBox="0 0 120 120" width="'+s+'" height="'+s+'"><ellipse cx="60" cy="113" rx="32" ry="5" fill="#00000018"/>';
+  if(red) g+='<circle cx="60" cy="66" r="50" fill="#ff5b5b" opacity=".15"/>';
+  g+='<g transform="rotate(18 95 60)"><rect x="92" y="26" width="6" height="56" rx="2" fill="#e8eef6" stroke="#9aa6b8" stroke-width="1.5"/><rect x="85" y="78" width="20" height="5" rx="2" fill="#c9a23a"/><rect x="93" y="83" width="4" height="10" rx="1.5" fill="#7a5a3a"/></g>';
+  g+='<circle cx="60" cy="76" r="31" fill="'+arm+'" stroke="'+arm2+'" stroke-width="3"/>';
+  g+='<path d="M38 86 q22 12 44 0" stroke="'+arm2+'" stroke-width="3" fill="none"/><circle cx="60" cy="92" r="3.5" fill="#c9a23a"/>';
+  g+='<path d="M33 64 a27 27 0 0 1 54 0 v6 h-54 z" fill="'+arm+'" stroke="'+arm2+'" stroke-width="3"/>';
+  g+='<rect x="39" y="59" width="42" height="10" rx="5" fill="#1d1533"/>';
+  g+='<rect x="44" y="62" width="12" height="4" rx="2" fill="'+glow+'"/><rect x="64" y="62" width="12" height="4" rx="2" fill="'+glow+'"/>';
+  if(red) g+='<path d="M44 58 l10 3 M76 58 l-10 3" stroke="#ff5b5b" stroke-width="2.5" stroke-linecap="round"/>';
+  g+='<text x="60" y="36" text-anchor="middle" font-size="27" font-weight="900" fill="'+(red?'#ff7b7b':'#ffd23d')+'" stroke="#5a3a00" stroke-width="1">？</text>';
+  g+='<path d="M12 68 q0 -10 14 -12 q14 2 14 12 q0 16 -14 24 q-14 -8 -14 -24 z" fill="#d8b44a" stroke="#8a6a1a" stroke-width="2.5"/>';
+  g+='<text x="26" y="80" text-anchor="middle" font-size="15" font-weight="900" fill="#5a3a00">？</text>';
+  g+='<ellipse cx="47" cy="106" rx="9" ry="5" fill="'+arm2+'"/><ellipse cx="73" cy="106" rx="9" ry="5" fill="'+arm2+'"/>';
+  if(red) g+='<path d="M50 78 l5 6 -4 5 6 6" stroke="#ffc2c2" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  return g+'</svg>';
+}
+function nazomaSVG(size,form,barrier){
+  const s=size||120;
+  let g='<svg viewBox="0 0 120 120" width="'+s+'" height="'+s+'"><ellipse cx="60" cy="114" rx="34" ry="5" fill="#00000020"/>';
+  if(form<=1){
+    g+='<rect x="90" y="30" width="4" height="76" rx="2" fill="#7a5a3a"/><circle cx="92" cy="27" r="10" fill="#b98cff" stroke="#6a2a9a" stroke-width="2"/><text x="92" y="32" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">？</text>';
+    g+='<path d="M60 20 q-31 10 -35 88 h70 q-4 -78 -35 -88 z" fill="#5a2a8a" stroke="#3a1260" stroke-width="3"/>';
+    g+='<ellipse cx="60" cy="52" rx="17" ry="15" fill="#1a0a2a"/>';
+    g+='<ellipse cx="53" cy="52" rx="3.6" ry="2.6" fill="#ffe27a"/><ellipse cx="67" cy="52" rx="3.6" ry="2.6" fill="#ffe27a"/>';
+    g+='<path d="M27 104 q33 -10 66 0" stroke="#c9a23a" stroke-width="3" fill="none"/><text x="60" y="88" text-anchor="middle" font-size="14" font-weight="900" fill="#c9a23a">？</text>';
+  } else if(form===2){
+    const wing=sx=>'<path d="M'+(60+sx*14)+' 52 q'+(sx*30)+' -32 '+(sx*50)+' -18 q'+(-sx*6)+' 10 '+(-sx*2)+' 20 q'+(-sx*10)+' -4 '+(-sx*14)+' 6 q'+(-sx*8)+' -6 '+(-sx*14)+' 4 q'+(-sx*6)+' -4 '+(-sx*20)+' 8 z" fill="#3a1260" stroke="#20083a" stroke-width="2"/>';
+    g+=wing(-1)+wing(1);
+    g+='<path d="M60 26 q-28 10 -31 82 h62 q-3 -72 -31 -82 z" fill="#6a2a9a" stroke="#3a1260" stroke-width="3"/>';
+    g+='<path d="M47 32 q-11 -14 -5 -24 q2 13 11 18 z" fill="#efe4c8" stroke="#8a7a5a" stroke-width="1.5"/><path d="M73 32 q11 -14 5 -24 q-2 13 -11 18 z" fill="#efe4c8" stroke="#8a7a5a" stroke-width="1.5"/>';
+    g+='<ellipse cx="60" cy="56" rx="18" ry="16" fill="#1a0a2a"/>';
+    g+='<path d="M47 53 l10 3 -10 3 z" fill="#ff4b4b"/><path d="M73 53 l-10 3 10 3 z" fill="#ff4b4b"/>';
+    g+='<path d="M51 65 l3 3 3 -3 3 3 3 -3 3 3 3 -3" stroke="#ffe27a" stroke-width="1.6" fill="none"/>';
+  } else {
+    if(barrier){
+      let hex=''; for(let i=0;i<6;i++){ const a=Math.PI/6+i*Math.PI/3; hex+=(i?'L':'M')+(60+Math.cos(a)*56).toFixed(1)+' '+(60+Math.sin(a)*56).toFixed(1)+' '; }
+      g+='<path d="'+hex+'Z" fill="#7fe3ff" opacity=".18" stroke="#5fd0f0" stroke-width="3"/>';
+      g+='<path d="'+hex+'Z" fill="none" stroke="#c9f4ff" stroke-width="1" stroke-dasharray="4 6" transform="rotate(8 60 60)"/>';
+    } else {
+      g+='<path d="M14 40 l10 6 M106 44 l-12 4 M20 96 l12 -6 M100 92 l-10 -8" stroke="#7fe3ff" stroke-width="3" stroke-linecap="round" opacity=".7"/>';
+    }
+    g+='<circle cx="60" cy="56" r="44" fill="#ff4b8f" opacity=".12"/>';
+    g+='<path d="M36 42 C36 22 48 12 62 12 C78 12 88 22 88 36 C88 48 80 55 72 59 C68 61 67 64 67 68 L67 77 L52 77 L52 66 C52 56 58 50 64 47 C70 44 73 41 73 36 C73 30 69 26 62 26 C56 26 51 30 51 37 L51 42 Z" fill="#7a2aa8" stroke="#3a0a60" stroke-width="3" stroke-linejoin="round"/>';
+    g+='<circle cx="59.5" cy="94" r="10" fill="#7a2aa8" stroke="#3a0a60" stroke-width="3"/>';
+    g+='<circle cx="80" cy="34" r="6.5" fill="#fff"/><circle cx="81" cy="35" r="3.4" fill="#ff2b5b"/>';
+    g+='<path d="M71 26 l12 2" stroke="#3a0a60" stroke-width="2.5" stroke-linecap="round"/>';
+    g+='<path d="M44 20 l-4 -8 M58 8 l0 -7 M76 10 l4 -7" stroke="#ffe27a" stroke-width="2.5" stroke-linecap="round"/>';
+  }
+  return g+'</svg>';
+}
+function nazomaMiniSVG(size){
+  const s=size||70;
+  return '<svg viewBox="0 0 120 120" width="'+s+'" height="'+s+'"><ellipse cx="60" cy="112" rx="26" ry="5" fill="#00000016"/>'+
+    '<path d="M60 34 q-30 8 -30 74 h60 q0 -66 -30 -74 z" fill="#7a4ab0" stroke="#4a2a7a" stroke-width="3"/>'+
+    '<circle cx="60" cy="64" r="22" fill="#2a1a40"/>'+
+    '<circle cx="52" cy="62" r="6" fill="#fff"/><circle cx="68" cy="62" r="6" fill="#fff"/><circle cx="53" cy="63" r="3" fill="#223"/><circle cx="69" cy="63" r="3" fill="#223"/>'+
+    '<circle cx="51" cy="61" r="1.2" fill="#fff"/><circle cx="67" cy="61" r="1.2" fill="#fff"/>'+
+    '<path d="M55 73 q5 4 10 0" stroke="#ffb3d0" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+    '<path d="M60 34 q4 -16 18 -20 q-6 8 -4 16" fill="#7a4ab0" stroke="#4a2a7a" stroke-width="2.5"/>'+
+    '<text x="60" y="102" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd23d">？</text></svg>';
+}
+
 /* ================= 画面の切りかえ ================= */
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   document.getElementById(id).classList.add('on'); window.scrollTo({top:0,behavior:'smooth'});
@@ -2711,7 +3662,7 @@ function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.r
 function setNav(which){ ['map','base','pet','zukan','reward'].forEach(k=>{
   const el=document.getElementById('nav'+k[0].toUpperCase()+k.slice(1)); if(el) el.classList.toggle('act',which===k); }); }
 function navShow(v){ document.querySelector('.nav').style.display=v?'':'none'; }
-function goMap(){ B=null; renderMap(); renderMissions(); updateScene(); show('scrMap'); setNav('map'); navShow(true); }
+function goMap(){ B=null; renderMap(); renderMissions(); updateScene(); show('scrMap'); setNav('map'); navShow(true); setTimeout(maybeCastleAppear,350); }
 function goZukan(){ renderZukan(); show('scrZukan'); setNav('zukan'); navShow(true); }
 function goReward(){ renderReward(); show('scrReward'); setNav('reward'); navShow(true); }
 function goSettings(){ show('scrSettings'); setNav(''); navShow(true); document.getElementById('verLabel').textContent=APP_VER; }
@@ -2741,7 +3692,7 @@ function renderMap(){
     const r=chRec(ch.id), sp=spiritOf(ch.id), jn=sp&&joined(sp.id);
     const el=document.createElement('div');
     el.className='stage'+(chCleared(ch.id)?' done':'');
-    const face = jn? partnerSVG(sp.id,pStage(sp.id),44,(S.partners[sp.id]||{}).wear) : '<div class="sil">？</div>';
+    const face = jn? (isHidden(sp.id)? partnerSVG(sp.id,stageFromG(S.partners[sp.id].g||0),44,S.partners[sp.id].wear) : pSVG(sp.id,44)) : '<div class="sil">？</div>';
     const st=(k)=>'<span class="ms'+(r[k]?' got':'')+'">'+MODES[k].icon+(r[k]?'★'.repeat(r[k]):'－')+'</span>';
     const prev = S.prev[ch.id]? '<span class="prevst">前の冒険 '+'★'.repeat(S.prev[ch.id])+'</span>' : '';
     el.innerHTML=
@@ -2754,8 +3705,12 @@ function renderMap(){
     wrap.appendChild(el);
     if(i<playableChapters().length-1){ const c=document.createElement('div'); c.className='connector'; wrap.appendChild(c); }
   });
+  /* 4年上の17章のあとに 中ボスの城、34章のあとに ナゾーマ城 */
+  const cc=document.createElement('div'); cc.className='connector'; wrap.appendChild(cc);
+  const c1=document.createElement('div'); c1.innerHTML=castleCardHTML('shiro1'); wrap.appendChild(c1.firstChild);
   const soon=allChapters().filter(c=>!c.qs.length).length;
   if(soon){ const n=document.createElement('div'); n.className='soonnote'; n.textContent='このさきに あたらしい地方が '+soon+'こ あるらしい…（4年下の問題が ふえたら 行けるよ）'; wrap.appendChild(n); }
+  const c2=document.createElement('div'); c2.innerHTML=castleCardHTML('nazoma'); wrap.appendChild(c2.firstChild);
   const joinedN=joinedList().length;
   document.getElementById('mapSub').textContent='なかまの精霊 '+(joinedN-1)+' / '+(PARTNERS.length-1)+'　・　クリアした地方 '+clearedCount()+' / '+playableChapters().length;
 }
@@ -2764,7 +3719,7 @@ function renderMap(){
 let entryCh=null, entryMode='n';
 function openEntry(chId){
   if(S.night){ toast('🌙 夜のあいだは ステージに 行けないよ。拠点で 夜の敵を たおそう！'); goBase(); return; }
-  entryCh=chById(chId); if(!entryCh) return;
+  entryCh=chById(chId); if(!entryCh) return; entryCastle=null;
   entryMode=S.mode||'n';
   renderEntry(); show('scrEntry'); setNav('map'); navShow(true);
 }
@@ -2773,9 +3728,10 @@ function renderEntry(){
   let h='<div class="entryhead" style="background:linear-gradient(135deg,'+ch.color+',#ffffff)">'+
     '<div class="eno">第'+ch.no+'章 ・ '+ch.title+'</div><h2 class="pop">'+ch.region+'</h2>';
   if(sp){
-    h+='<div class="espirit">'+(jn? partnerSVG(sp.id,pStage(sp.id),70,(S.partners[sp.id]||{}).wear) : partnerSVG(sp.id,4,70,null,{cursed:true}))+
+    h+='<div class="espirit">'+(jn? (isHidden(sp.id)? partnerSVG(sp.id,stageFromG(S.partners[sp.id].g||0),70,S.partners[sp.id].wear) : pSVG(sp.id,70)) : partnerSVG(sp.id,4,70,null,{cursed:true}))+
       '<p>'+(jn? sp.name+'は なかまに なったよ。この地方の ボスは「ナゾーの番人」。' : 'のろわれた '+sp.name+'が まっている…！<br><b>「ふつう」をクリアすると なかまに なる</b>')+'</p></div>';
   }
+  h+=chapterStoryHTML(ch);
   if(S.prev[ch.id]) h+='<div class="eprev">前の冒険で ★'+S.prev[ch.id]+'　'+(S.bossHalf[ch.id]?'（ボスは 1回目だけ 体力はんぶん）':'')+'</div>';
   h+='</div>';
   /* 難しさ */
@@ -2787,15 +3743,15 @@ function renderEntry(){
   h+='<div class="esec">つれていく あいぼう</div><div class="eparty">';
   const slotLab=['主役','おうえん','おうえん'];
   S.party.forEach((pid,i)=>{
-    h+='<button class="pslot'+(i===0?' main':'')+'" onclick="openPicker('+i+')"><div class="psv">'+(pid? partnerSVG(pid,pStage(pid),54,(S.partners[pid]||{}).wear) : '<div class="sil small">＋</div>')+'</div>'+
-      '<div class="psl">'+slotLab[i]+'</div><div class="psn">'+(pid?pName(pid):'えらぶ')+'</div>'+(pid?'<div class="psk">'+partnerById(pid).skill.txt+'</div>':'')+'</button>';
+    h+='<button class="pslot'+(i===0?' main':'')+'" onclick="openPicker('+i+')"><div class="psv">'+(pid? pSVG(pid,54) : '<div class="sil small">＋</div>')+'</div>'+
+      '<div class="psl">'+slotLab[i]+'</div><div class="psn">'+(pid?pName(pid):'えらぶ')+'</div>'+(pid?'<div class="psk">'+skillTxt(pid)+'</div>':'')+'</button>';
   });
   h+='</div><div class="bhelp" style="margin-top:4px">主役を スワイプして 答えるよ。おうえんは とくぎだけ はたらく</div>';
   const sk=partySkills(S.party);
   const tips=[];
   if(sk.hint) tips.push('ヒントが '+(3+sk.hint)+'回'); if(sk.erase) tips.push('カードを消す ×'+sk.erase); if(sk.xp) tips.push('経験値 +'+Math.round(sk.xp*100)+'%');
   if(sk.block) tips.push('正解でブロック +'+sk.block); if(sk.food) tips.push('正解でご飯 +'+sk.food); if(sk.guard) tips.push('コンボを守る ×'+sk.guard);
-  h+='<div class="eskill">このチームの とくぎ：'+(tips.length?tips.join('・'):'なし')+(sk.night||sk.nightfoe?'<br><small>夜のとくぎは、拠点ができたら きくよ</small>':'')+'</div>';
+  h+='<div class="eskill">このチームの とくぎ：'+(tips.length?tips.join('・'):'なし')+(sk.night||sk.nightfoe?'<br><small>夜のとくぎ（夜をおそくする・夜の敵をへらす）は、夜が来たときに 連れている3体に入っていれば きくよ</small>':'')+'</div>';
   h+='<button class="nextbtn show gobtn" onclick="startStage(entryCh.id,entryMode)">しゅっぱつ！ ⚔️</button>';
   h+='<button class="nextbtn show subbtn" onclick="goMap()">マップへ もどる</button>';
   document.getElementById('entryBody').innerHTML=h;
@@ -2804,10 +3760,10 @@ let pickSlot=0;
 function openPicker(slot){
   pickSlot=slot;
   let h='<h3 class="pop">'+(slot===0?'主役を えらぶ':'おうえんを えらぶ')+'</h3><div class="plist">';
-  joinedList().forEach(P=>{
+  activeList().forEach(P=>{
     const inParty=S.party.indexOf(P.id);
-    h+='<button class="pitem'+(inParty>=0?' in':'')+'" onclick="pickPartner(\''+P.id+'\')"><div class="psv">'+partnerSVG(P.id,pStage(P.id),48,(S.partners[P.id]||{}).wear)+'</div>'+
-      '<div class="pit"><b>'+pName(P.id)+'</b><small>'+PET_STAGES[pStage(P.id)].name+'　'+P.skill.txt+'</small>'+(inParty>=0?'<em>'+(inParty===0?'主役':'おうえん')+'</em>':'')+'</div></button>';
+    h+='<button class="pitem'+(inParty>=0?' in':'')+'" onclick="pickPartner(\''+P.id+'\')"><div class="psv">'+pSVG(P.id,48)+'</div>'+
+      '<div class="pit"><b>'+pName(P.id)+(fzOf(P.id)?' 🧬':'')+'</b><small>'+PET_STAGES[pStage(P.id)].name+'　'+skillTxt(P.id)+'</small>'+(inParty>=0?'<em>'+(inParty===0?'主役':'おうえん')+'</em>':'')+'</div></button>';
   });
   h+='</div><div class="row">'+(slot>0&&S.party[slot]?'<button class="ng2" onclick="pickPartner(null)">はずす</button>':'')+'<button class="ok" onclick="closePicker()">とじる</button></div>';
   document.getElementById('pickBox').innerHTML=h;
@@ -2824,24 +3780,26 @@ function pickPartner(pid){
     if(!pa[0]){ pa[0]=pid; }
   }
   S.party=pa; fixS(); save(); closePicker();
-  if(document.getElementById('scrEntry').classList.contains('on')) renderEntry(); else renderPet();
+  if(document.getElementById('scrEntry').classList.contains('on')){ if(entryCastle) renderCastleEntry(); else renderEntry(); } else renderPet();
 }
 
 /* ================= あいぼう ================= */
-let petSel='rio', _dressOpen=false, _greeted=false;
+let petSel='rio', _dressOpen=false, _greeted=false, _dressSlot='head';
 function goPet(pid){
   if(pid && joined(pid)) petSel=pid;
   if(!joined(petSel)) petSel=S.party[0]||'rio';
+  if(isHidden(petSel)) petSel=hostOf(petSel);
   renderPet(); show('scrPet'); setNav('pet'); navShow(true);
   if(!_greeted){ _greeted=true; setTimeout(()=>petSay(timeGreet()+' '+pickLine('greet',petSel)),350); }
 }
 function renderPet(){
   /* 一覧 */
   let g='';
-  const order=PARTNERS.filter(P=>joined(P.id)).concat(PARTNERS.filter(P=>!joined(P.id)));
+  if(isHidden(petSel)) petSel=hostOf(petSel);
+  const order=activeList().concat(PARTNERS.filter(P=>!joined(P.id)));
   order.forEach(P=>{
     const jn=joined(P.id);
-    if(jn) g+='<button class="ptile'+(P.id===petSel?' sel':'')+(S.party.includes(P.id)?' party':'')+'" onclick="petSel=\''+P.id+'\';_dressOpen=false;renderPet()"><div class="psv">'+partnerSVG(P.id,pStage(P.id),50,(S.partners[P.id]||{}).wear)+'</div><b>'+pName(P.id)+'</b><small>'+PET_STAGES[pStage(P.id)].name+'</small></button>';
+    if(jn) g+='<button class="ptile'+(P.id===petSel?' sel':'')+(S.party.includes(P.id)?' party':'')+(fzOf(P.id)?' fused':'')+'" onclick="petSel=\''+P.id+'\';_dressOpen=false;renderPet()"><div class="psv">'+pSVG(P.id,50)+'</div><b>'+pName(P.id)+'</b><small>'+(fzOf(P.id)?'🧬 合体中':PET_STAGES[pStage(P.id)].name)+'</small></button>';
     else { const ch=chById(P.ch); g+='<div class="ptile none"><div class="sil">？</div><b>？？？</b><small>第'+ch.no+'章</small></div>'; }
   });
   document.getElementById('petGrid').innerHTML=g;
@@ -2851,7 +3809,7 @@ function renderPet(){
   document.getElementById('petCount').textContent=joinedList().length+' / '+PARTNERS.length;
   /* くわしく */
   const pid=petSel, P=partnerById(pid), st=S.partners[pid];
-  const stg=pStage(pid), stI=PET_STAGES[stg], next=PET_STAGES[stg+1], gg=st.g||0;
+  const stg=pStage(pid), stI=PET_STAGES[stg], next=PET_STAGES[stg+1], gg=growTotal(pid), fb=fzOf(pid), PB=fb?partnerById(fb):null;
   let bar=100, lbl='さいだいまで そだった！';
   if(isUlt(pid)) lbl='👑 アルティメット！';
   else if(next && isFinite(next.need)){ const lo=stI.need, hi=next.need; bar=Math.round((gg-lo)/(hi-lo)*100); lbl='つぎの進化まで あと '+(hi-gg); }
@@ -2865,22 +3823,30 @@ function renderPet(){
       '<div class="gbar ult"><i style="width:'+Math.round(sc/Math.max(1,tot)*100)+'%"></i></div><div class="glabel">👑 究極進化まで：第'+ch.no+'章の問題 '+sc+' / '+tot+'（ふつう・鬼・地獄）</div>';
   }
   const fav=P.fav, favN=S.food.fav[fav.id]||0;
-  const nameArea = P.starter? (st.name? '<div class="petname">'+st.name+'<button onclick="renamePet()">✏️</button></div>' :
+  const favWhere=f=>{ const Q=PARTNERS.find(x=>x.fav.id===f.id); if(!Q) return ''; if(Q.starter) return '<small>どの章でも 手に入る</small>'; const c=chById(Q.ch); return '<small>第'+c.no+'章（'+c.region+'）で 手に入る。ボスを たおすと かならず1こ</small>'; };
+  const nameArea = fb? '<div class="petname">'+escH(pName(pid))+'</div><div class="fusenote">🧬 '+escH(baseName(pid))+' ＋ '+escH(baseName(fb))+' が 合体中</div>'
+    : P.starter? (st.name? '<div class="petname">'+escH(st.name)+'<button onclick="renamePet()">✏️</button></div>' :
       '<div class="namebox"><input id="petNameIn" placeholder="なまえを つけよう" maxlength="8"><button onclick="setPetName()">けってい</button></div>')
     : '<div class="petname">'+P.name+'</div>';
+  let fuseRow='';
+  if(fb) fuseRow='<button class="dressbtn fusebtn" onclick="askSplit(\''+pid+'\')">🔀 分裂する（もとの 2体に もどる）</button>';
+  else if(canFuse(pid) && fuseCandidates(pid).length) fuseRow='<button class="dressbtn fusebtn" onclick="openFuse(\''+pid+'\')">🧬 合体する</button>';
+  else fuseRow='<div class="nutrow">🧬 '+(canFuse(pid)? 'ほかに「こども」以上の 相棒が いると 合体できるよ' : '「こども」（成長'+FUSE_NEED+'）まで そだつと 合体できるよ')+'</div>';
   const isMain=S.party[0]===pid;
   document.getElementById('petStageBox').innerHTML=
     '<div style="min-height:40px;text-align:center"><span class="pbubble main" id="mainBubble"></span></div>'+
-    '<div class="petbox" id="petBox" onclick="petTap()" style="cursor:pointer">'+partnerSVG(pid,stg,170,st.wear)+'</div>'+
+    '<div class="petbox" id="petBox" onclick="petTap()" style="cursor:pointer">'+pSVG(pid,170)+'</div>'+
     nameArea+
     '<div class="st">'+stI.name+'：'+stI.st+'</div>'+
     '<div class="gbar"><i style="width:'+bar+'%"></i></div><div class="glabel">'+lbl+'</div>'+ultRow+
-    '<div class="skillrow"><span>✨ とくぎ</span>'+P.skill.txt+'</div>'+
-    '<div class="skillrow"><span>'+fav.icon+' 好物</span>'+fav.name+'（成長＋20）'+(P.ch?'<small>第'+chById(P.ch).no+'章でだけ 手に入る</small>':'')+'</div>'+
+    '<div class="skillrow"><span>✨ とくぎ</span>'+skillTxt(pid)+'</div>'+
+    '<div class="skillrow"><span>'+fav.icon+' 好物</span>'+fav.name+'（成長＋20）'+favWhere(fav)+'</div>'+
+    (PB? '<div class="skillrow"><span>'+PB.fav.icon+' 好物</span>'+PB.fav.name+'（成長＋20）'+favWhere(PB.fav)+'</div>' : '')+
     '<div class="feedrow"><button class="feedbtn" onclick="feedPet(\'gohan\')" '+((S.food.gohan||0)<1?'disabled':'')+'>'+GOHAN.icon+' ご飯（'+(S.food.gohan||0)+'）<small>＋10</small></button>'+
-    '<button class="feedbtn fav" onclick="feedPet(\'fav\')" '+(favN<1?'disabled':'')+'>'+fav.icon+' 好物（'+favN+'）<small>＋20</small></button></div>'+
+    '<button class="feedbtn fav" onclick="feedPet(\'fav\')" '+(favN<1?'disabled':'')+'>'+fav.icon+' 好物（'+favN+'）<small>＋20</small></button>'+
+    (PB? '<button class="feedbtn fav" onclick="feedPet(\'fav2\')" '+((S.food.fav[PB.fav.id]||0)<1?'disabled':'')+'>'+PB.fav.icon+' 好物（'+(S.food.fav[PB.fav.id]||0)+'）<small>＋20</small></button>' : '')+'</div>'+
     '<div class="nutrow">ご飯は 問題に 正解すると もらえるよ</div>'+
-    (isMain?'<div class="mainnote">⚔️ いまの主役</div>':'<button class="dressbtn mainbtn" onclick="setMain(\''+pid+'\')">⚔️ 主役にする</button>')+
+    (isMain?'<div class="mainnote">⚔️ いまの主役</div>':'<button class="dressbtn mainbtn" onclick="setMain(\''+pid+'\')">⚔️ 主役にする</button>')+fuseRow+
     '<button class="dressbtn" onclick="toggleDress()">👒 きせかえ '+(_dressOpen?'とじる':'ひらく')+'</button>'+
     '<div id="dressPanel" style="display:'+(_dressOpen?'block':'none')+'">'+renderDress()+'</div>';
   renderBag();
@@ -2890,7 +3856,7 @@ function renderBag(){
   PARTNERS.forEach(P=>{ const n=S.food.fav[P.fav.id]||0; if(n) h+='<span class="gi"><span class="dropi">'+P.fav.icon+'</span>'+P.fav.name+' ×'+n+'</span>'; });
   h+='</div><div class="baggrid">';
   BLOCK_ORDER.forEach(k=>{ const n=S.blocks[k]||0; h+='<div class="bagb'+(n?'':' zero')+'">'+blockSVG(k,26)+'<small>'+BLOCKS[k].name+'</small><b>'+n+'</b></div>'; });
-  h+='</div><div class="hint">ブロックは、つぎの版で「拠点づくり」に つかえるよ。</div>';
+  h+='</div><div class="hint">ブロックは「拠点」の 🔨つくる で おけるよ。好物は その相棒に あげると 成長＋20。</div>';
   document.getElementById('bagBox').innerHTML=h;
 }
 function setMain(pid){
@@ -2902,11 +3868,14 @@ function setMain(pid){
 function toggleDress(){ _dressOpen=!_dressOpen; renderPet(); }
 function renderDress(){
   const wear=S.partners[petSel].wear;
-  let html='<div class="dressnote">'+pName(petSel)+'の そうび（相棒ごとに おぼえるよ）</div>';
-  ['head','face','body','hand','aura'].forEach(slot=>{
+  const allGot=ITEMS.filter(itemUnlocked).length;
+  let html='<div class="dressnote">'+escH(pName(petSel))+'の そうび（相棒ごとに おぼえるよ）　ぜんぶで <b>'+allGot+'/'+ITEMS.length+'</b></div><div class="dtabs">';
+  ['head','face','body','hand','aura'].forEach(slot=>{ const its=ITEMS.filter(it=>it.slot===slot); const on=wear[slot]?'●':'';
+    html+='<button class="'+(_dressSlot===slot?'act':'')+'" onclick="_dressSlot=\''+slot+'\';renderPet()">'+SLOT_LABEL[slot]+'<small>'+its.filter(itemUnlocked).length+'/'+its.length+on+'</small></button>'; });
+  html+='</div>';
+  [_dressSlot].forEach(slot=>{
     const its=ITEMS.filter(it=>it.slot===slot); if(!its.length) return;
-    const got=its.filter(itemUnlocked).length;
-    html+='<div class="dslot">'+SLOT_LABEL[slot]+'　<span>'+got+'/'+its.length+'</span></div><div class="dgrid">';
+    html+='<div class="dgrid">';
     its.forEach(it=>{
       const un=itemUnlocked(it), wearing=wear[it.slot]===it.id;
       let btn;
@@ -2947,16 +3916,21 @@ function renamePet(){ S.partners.rio.name=''; renderPet(); }
 /* ご飯をあげる（相棒の画面・拠点の両方から）。ふつうのご飯＝成長+10、好物＝+20 */
 function feedPartner(pid,kind){
   const st=S.partners[pid], P=partnerById(pid); if(!st||!P) return;
-  if(kind==='fav'){ const k=P.fav.id; if((S.food.fav[k]||0)<1) return; S.food.fav[k]--; }
+  const P2 = fzOf(pid)? partnerById(fzOf(pid)) : null;
+  if(kind==='fav2' && !P2) return;
+  const FV = kind==='fav2'? P2.fav : P.fav;
+  if(kind==='fav'||kind==='fav2'){ const k=FV.id; if((S.food.fav[k]||0)<1) return; S.food.fav[k]--; }
   else { if((S.food.gohan||0)<1) return; S.food.gohan--; }
+  S.stats.feed=(S.stats.feed||0)+1;
   const before=pStage(pid);
-  st.g=(st.g||0)+(kind==='fav'?20:10);
+  st.g=(st.g||0)+(kind==='gohan'?10:20);
   misProg('feed',1);
   const after=pStage(pid);
-  const line = kind==='fav'? (P.fav.name+'！ だいこうぶつ！') : pickLine('feed',pid);
+  const line = kind!=='gohan'? (FV.name+'！ だいこうぶつ！') : pickLine('feed',pid);
   let evo=null;
   if(after>before){
-    S.medals=(S.medals||0)+1;
+    /* 合体中の進化ではメダルは出ない（分裂したときに それぞれの進化の分だけ出る） */
+    if(!fzOf(pid)) S.medals=(S.medals||0)+1;
     evo = (after===ULT_IDX && celebrateUlt(pid))? 'ult' : 'evo';
   }
   save(); refreshHud(); checkMissions();
@@ -2966,7 +3940,7 @@ function feedPartner(pid,kind){
   if(onBase){ placePartners(); renderBasePop(pid); const el=document.getElementById('bp_'+pid); if(el){ el.classList.remove('munch'); void el.offsetWidth; el.classList.add('munch'); }
     const say=document.querySelector('#basePop .bpsay'); if(say) say.textContent=line; }
   if(evo==='ult'){ playUltimate(); confettiRain(48); toast('👑✨ '+pName(pid)+'が アルティメットに 究極進化！！　🎖+'+(P.starter?6:3)); grantPending(()=>{}); }
-  else if(evo==='evo'){ playEvolve(); confettiRain(26); toast('✨ '+pName(pid)+'が「'+PET_STAGES[after].name+'」に進化！　🎖+1'); }
+  else if(evo==='evo'){ playEvolve(); confettiRain(26); toast('✨ '+pName(pid)+'が「'+PET_STAGES[after].name+'」に進化！'+(fzOf(pid)?'':'　🎖+1')); }
 }
 function feedPet(kind){ feedPartner(petSel,kind); }
 function petTier(pid){ const s=pStage(pid||petSel); return s<=1?'e': s<=3?'y': s<=5?'a':'u'; }
@@ -3016,9 +3990,10 @@ function renderZukan(){
     g.className='grid pgrid2';
     PARTNERS.forEach(P=>{ const jn=joined(P.id); const ch=P.ch?chById(P.ch):null;
       const el=document.createElement('div'); el.className='col'+(jn?'':' locked');
-      el.innerHTML='<div class="rar">'+(ch?'第'+ch.no+'章':'はじまり')+'</div><div class="ic">'+(jn?partnerSVG(P.id,pStage(P.id),64,(S.partners[P.id]||{}).wear):'<div class="sil">？</div>')+'</div>'+
-        '<h4>'+(jn?pName(P.id):'？？？')+'</h4><p>'+(jn? ('とくぎ：'+P.skill.txt+'<br>好物：'+P.fav.name+(ch?'<br>ふるさと：'+ch.region:'')) : (ch?ch.region+'の ボスを 「ふつう」で たおすと なかまに なる':''))+'</p>';
-      if(jn){ el.style.cursor='pointer'; el.onclick=()=>goPet(P.id); }
+      const own=jn? (fzOf(P.id)||isHidden(P.id)? stageFromG(S.partners[P.id].g||0) : pStage(P.id)) : 0;
+      el.innerHTML='<div class="rar">'+(ch?'第'+ch.no+'章':'はじまり')+'</div><div class="ic">'+(jn?partnerSVG(P.id,own,64,(S.partners[P.id]||{}).wear):'<div class="sil">？</div>')+'</div>'+
+        '<h4>'+(jn?escH(baseName(P.id))+(fzOf(P.id)||isHidden(P.id)?' 🧬':''):'？？？')+'</h4><p>'+(jn? ('とくぎ：'+P.skill.txt+'<br>好物：'+P.fav.name+(ch?'<br>ふるさと：'+ch.region:'')) : (ch?ch.region+'の ボスを 「ふつう」で たおすと なかまに なる':''))+'</p>';
+      if(jn){ el.style.cursor='pointer'; el.onclick=()=>goPet(isHidden(P.id)?hostOf(P.id):P.id); }
       g.appendChild(el); });
   }
 }
@@ -3124,11 +4099,12 @@ function eraseAll(){
   S=newS(); S.snd=keepSnd; fixS(); ensureMissions(); save();
   basePos={}; refreshHud(); _skyPhase=null; updateScene();
   toast('🗑 データを 消したよ。最初から はじめよう！');
-  setTimeout(()=>{ show('scrTitle'); renderTitlePets(); },600);
+  setTimeout(()=>{ show('scrTitle'); navShow(false); renderTitlePets(); },600);
 }
 function renderTitlePets(){
-  const list=[S.party[0]].concat(joinedList().map(p=>p.id).filter(id=>id!==S.party[0])).slice(0,3);
-  document.getElementById('titlePets').innerHTML=list.map((pid,i)=>partnerSVG(pid,pStage(pid),i===0?120:80,(S.partners[pid]||{}).wear)).join('');
+  const list=[S.party[0]].concat(activeList().map(p=>p.id).filter(id=>id!==S.party[0])).slice(0,3);
+  document.getElementById('titlePets').innerHTML=list.map((pid,i)=>pSVG(pid,i===0?120:80)).join('');
+  renderTitleHero();
 }
 function toggleSnd(){ S.snd=!S.snd; save(); syncSndBtn(); if(S.snd) playEvolve(); }
 function syncSndBtn(){ const b=document.getElementById('sndBtn'); if(b) b.textContent='サウンド：'+(S.snd?'ON':'OFF'); }
@@ -3142,16 +4118,28 @@ function maybeBackupNag(){
 }
 
 /* ================= はじめの画面・おかえり ================= */
+/* はじめる：名前がなければ名前 → はじまりの お話（1回だけ）→ 拠点の広場 */
 function startGame(){
   ac();
-  goMap();
+  if(document.getElementById('nameModal').classList.contains('on') || storyOpen()) return;
+  if(!S.hero.name){ openNameModal(startGame2); return; }
+  startGame2();
+}
+function startGame2(){
+  if(!S.story.intro){
+    storyPlay(STORY_INTRO, ()=>{ S.story.intro=true; save(); goBase(); afterStart(); });
+    return;
+  }
+  goMap(); afterStart();
+}
+function afterStart(){
   showWelcome();
   if(S.night) setTimeout(()=>toast('🌙 夜の とちゅうだよ。拠点で 夜の敵を たおそう！'),500);
 }
 function showWelcome(){
   const w=S.welcome; if(!w) return;
   const nm=w.name||'あいぼう';
-  let h='<h3 class="pop">前の冒険を うけついだよ！</h3><div class="wsv">'+partnerSVG('rio',pStage('rio'),110,S.partners.rio.wear)+'</div><ul class="wlist">'+
+  let h='<h3 class="pop">前の冒険を うけついだよ！</h3><div class="wsv">'+pSVG('rio',110)+'</div><ul class="wlist">'+
     '<li>勇者のレベル <b>'+w.lv+'</b></li>'+
     '<li>はじまりの相棒 <b>'+nm+'</b>（'+PET_STAGES[pStage('rio')].name+'）</li>'+
     '<li>メダル <b>'+w.medals+'まい</b>・ごほうびの設定・ばんごう</li>'+
@@ -3218,9 +4206,9 @@ function beginBattle(o){
     wrongStreak:0, cur:null, locked:false
   });
   pendingCards=[];
-  if(!o.night){ S.mode=o.mode; save(); }
+  if(!o.night && !o.castle){ S.mode=o.mode; save(); }
   show('scrBattle'); navShow(false);
-  document.getElementById('bTag').textContent = o.night? ('🌙 '+S.day+'日目の 夜の襲撃') : ('第'+o.ch.no+'章 '+o.ch.region+'　'+MODES[o.mode].icon+MODES[o.mode].label);
+  document.getElementById('bTag').textContent = o.night? ('🌙 '+S.day+'日目の 夜の襲撃') : o.castle? ('🏰 '+o.ch.region+'　') : ('第'+o.ch.no+'章 '+o.ch.region+'　'+MODES[o.mode].icon+MODES[o.mode].label);
   document.body.classList.toggle('nightbattle', !!o.night);
   renderPartnerInArena();
   nextQuestion(true);
@@ -3229,6 +4217,7 @@ function curEnc(){ return B && B.queue[0]; }
 function nextQuestion(first){
   const enc=curEnc();
   if(!enc){ return finishBattle(); }
+  if(B.castle && castleHook(enc,first)) return;
   const q=enc.qs[0];
   B.cur={enc:enc, q:q, order:shuffle([0,1,2,3]), answered:false, erased:{}, hintUsed:false};
   /* 敵 */
@@ -3239,7 +4228,8 @@ function nextQuestion(first){
   document.getElementById('bHelp').style.display = hasFig? 'none' : '';
   document.getElementById('bQ').classList.toggle('figq',hasFig);
   let svg;
-  if(enc.kind==='boss' && enc.cursed) svg=partnerSVG(enc.pid,4,esz+18,null,{cursed:true});
+  if(enc.castleBoss) svg=castleBossSVG(enc,esz+18);
+  else if(enc.kind==='boss' && enc.cursed) svg=partnerSVG(enc.pid,4,esz+18,null,{cursed:true});
   else if(enc.kind==='boss') svg=enemySVG(enc.type,(B.ch?B.ch.hue:'#8a78c9'),esz+12,true);
   else svg=enemySVG(enc.type,(B.night?NIGHT_HUE:(B.ch?B.ch.hue:chById(q._ch).hue)),esz,false);
   const hearts = enc.kind==='boss'? '<div class="ehp">'+Array.from({length:enc.max}).map((_,i)=>'<i class="'+(i<enc.hp?'on':'')+'"></i>').join('')+'</div>' : '';
@@ -3256,7 +4246,7 @@ function nextQuestion(first){
   }
   /* のこり */
   const left=B.queue.length;
-  document.getElementById('bLeft').textContent='のこり '+left+'体';
+  document.getElementById('bLeft').textContent= B.castle? ('第'+enc.form+'形態　のこり '+enc.hp+'問') : ('のこり '+left+'体');
   document.getElementById('bProg').style.width=Math.round((1-left/Math.max(B.total,left))*100)+'%';
   updateBattleTools(); updateComboTag();
   document.getElementById('bSay').className='bsay';
@@ -3319,12 +4309,12 @@ function answerSlot(slot){
   if(ok){
     B.correct++; B.combo++; B.bestCombo=Math.max(B.bestCombo,B.combo); B.wrongStreak=0;
     /* 経験値 */
-    const mult = B.night? 2 : MODES[B.mode].mult;
+    const mult = B.night? 2 : B.castle? MODES[['n','o','j'][enc.seg]||'n'].mult : MODES[B.mode].mult;
     const g=Math.round((10+Math.min(B.combo-1,5)*2)*mult*(1+B.sk.xp));
     B.xp+=g; S.xp+=g;
     /* ブロックとご飯 */
     const ch=chById(q._ch);
-    const segMode = B.night? 'n' : (B.mode==='a'? ['n','o','j'][enc.seg] : B.mode);
+    const segMode = B.night? 'n' : (B.castle||B.mode==='a')? (['n','o','j'][enc.seg]||'n') : B.mode;
     const got=[];
     if(B.night){
       /* 夜の敵をたおす：ご飯1こと夜の石1こ（とくぎのブロック・ご飯もつく） */
@@ -3340,10 +4330,20 @@ function answerSlot(slot){
       else k=Math.random()<0.5?'kusa':'tsuchi';
       addBlock(k,1); B.gain.blocks[k]=(B.gain.blocks[k]||0)+1; got.push(blockSVG(k,18));
     }
+    /* 好物：その章の精霊の好物は25%、はじまりの相棒の木の実は どの章でも15%。それ以外は ご飯。
+       城では 30%で なかまの だれかの好物。ステージのボスを たおすと、その章の好物が かならず1こ出る */
     const sp=partnerById(ch.spirit);
+    let favK=null;
+    if(!B.night){
+      const r=Math.random();
+      if(sp){ if(r<0.25) favK=sp.fav.id; else if(r<0.40) favK=STARTER_FAV.id; }
+      else if(B.castle){ if(r<0.30){ const L=joinedList(); favK=L[Math.floor(Math.random()*L.length)].fav.id; } }
+    }
+    const giveFav=k=>{ addFav(k,1); B.gain.fav[k]=(B.gain.fav[k]||0)+1; got.push('<span class="dropi">'+favById(k).icon+'</span>'); };
     if(B.night){ /* 夜は上でご飯をもらった */ }
-    else if(sp && Math.random()<0.25){ addFav(sp.fav.id,1); B.gain.fav[sp.fav.id]=(B.gain.fav[sp.fav.id]||0)+1; got.push('<span class="dropi">'+sp.fav.icon+'</span>'); }
+    else if(favK) giveFav(favK);
     else { S.food.gohan++; B.gain.gohan++; got.push('<span class="dropi">'+GOHAN.icon+'</span>'); }
+    if(!B.night && sp && enc.kind==='boss' && enc.hp<=1) giveFav(sp.fav.id);
     for(let i=0;i<B.sk.food;i++){ S.food.gohan++; B.gain.gohan++; got.push('<span class="dropi">'+GOHAN.icon+'</span>'); }
     /* 記録 */
     if(!S.solved[q.id]) S.solved[q.id]=1;
@@ -3418,6 +4418,7 @@ function quitBattle(){
     if(!confirm('夜の戦いを 中断する？（たおした敵と もらった物は のこるよ。夜のあいだは ステージに 行けないよ）')) return;
     syncNightQueue(); save(); B=null; document.body.classList.remove('nightbattle'); goBase(); return;
   }
+  if(B && B.castle){ if(!confirm('城から にげる？（もらったブロックや経験値は のこるよ。つぎは 第1形態から）')) return; return quitCastleNow(); }
   if(B && !confirm('バトルを やめて マップに もどる？（もらったブロックや経験値は のこるよ）')) return;
   B=null;
   const nightNow=maybeStartNight();
@@ -3427,8 +4428,8 @@ function quitBattle(){
 
 /* ---- 相棒の表示と、スワイプで答える操作 ---- */
 function renderPartnerInArena(){
-  const pid=S.party[0]; const st=S.partners[pid]||{};
-  document.getElementById('bPartnerSvg').innerHTML=partnerSVG(pid,pStage(pid),78,st.wear);
+  const pid=(B&&B.party&&B.party[0])||S.party[0];
+  document.getElementById('bPartnerSvg').innerHTML=pSVG(pid,78);
 }
 function partnerSay(t){ if(!t) return; const say=document.getElementById('bSay'); if(say.classList.contains('on')) return;
   say.textContent=pName(B.party[0])+'：'+t; say.className='bsay on talk'; clearTimeout(window._sayT); window._sayT=setTimeout(()=>{ if(say.classList.contains('talk')) say.className='bsay'; },2000); }
@@ -3521,6 +4522,7 @@ function finishBattle(){
   if(!B) return goMap();
   document.body.classList.remove('nightbattle');
   if(B.night) return finishNightBattle();
+  if(B.castle) return finishCastle();
   const ch=B.ch, mode=B.mode;
   const asked=Object.keys(B.firstTry), first=asked.filter(k=>B.firstTry[k]).length, total=asked.length||1;
   const stars = first===total?3 : first>=Math.ceil(total*0.6)?2 : 1;
@@ -3533,6 +4535,7 @@ function finishBattle(){
   if(improved){ addBlock('bed',1); B.gain.blocks.bed=(B.gain.blocks.bed||0)+1; }
   /* はじめての★3：メダル+1 */
   if(stars===3 && !S.star3[ch.id]){ S.star3[ch.id]=1; S.medals+=1; msgs.push('🎖 はじめての★3！　メダル+1'); }
+  S.stats.clear=(S.stats.clear||0)+1;
   misProg('clear',1); if(stars===3) misProg('star3',1); if(first===total) misProg('perfect',1);
   /* 章のカード */
   (ch.cards||[]).forEach(c=>{ if(!S.cards[c]) pendingCards.push(c); });
@@ -3589,7 +4592,7 @@ function checkUlt(){
 }
 function celebrateUlt(pid){
   const st=S.partners[pid], P=partnerById(pid);
-  if(!st || st.ultDone || !isUlt(pid)) return false;
+  if(!st || st.ultDone || !isUlt(pid) || fzOf(pid) || isHidden(pid)) return false;
   st.ultDone=true; S.medals+= P.starter?5:2;
   if(P.starter && !S.cards.m_ult) pendingCards.push('m_ult');
   return true;
@@ -3599,7 +4602,8 @@ function showResult(R){
   lastResult=R;
   const el=document.getElementById('rsBody');
   let h='';
-  if(R.nightEnd){
+  if(R.castle){ h+=castleResultHTML(R); }
+  else if(R.nightEnd){
     h+='<div class="stars">🌅</div><div class="big pop">朝に なった！</div><div class="rsub">'+R.end.day+'日目の 朝。夜の敵を ぜんぶ たおしたよ</div>';
     h+='<div class="stat"><div>たおした敵<b>'+R.end.total+'体</b></div><div>けいけんち<b>+'+R.xp+'</b></div><div>とられたご飯<b>'+R.end.food+'こ</b></div></div>';
     h+='<div class="rsnote">守りきった夜：'+R.end.nights+'回（5回ごとに メダル1まい）　ミッションが 入れかわったよ</div>';
@@ -3617,13 +4621,14 @@ function showResult(R){
   if(items) h+='<div class="rsgot"><div class="rsh">もらったもの</div>'+items+(g.blocks.bed?'<div class="rsnote">★がふえた！ 宝箱から ベッドが出たよ</div>':'')+'</div>';
   if(R.nightNow) h+='<div class="rsnight"><b>🌙 夜に なった！</b><br>夜の敵が 拠点に 向かっている…　まちがえた問題を 持っているよ。<br><small>夜のあいだは ステージに 行けない。敵を ぜんぶ たおすと 朝に なる</small></div>';
   if(R.joined){
-    h+='<div class="rsjoin"><div class="jsvg">'+partnerSVG(R.joined,0,96)+'</div><div><b>のろいが とけた！</b><br>'+pName(R.joined)+'が たまごの すがたで なかまに なった！（メダル+1）<br><small>ごはんを あげて そだてよう</small></div></div>';
+    h+='<div class="rsjoin"><div class="jsvg">'+partnerSVG(R.joined,0,96)+'</div><div><b>のろいが とけた！</b><br>'+baseName(R.joined)+'「'+escH(joinThanks(R.joined))+'」<br>たまごの すがたで なかまに なった！（メダル+1）<br><small>ごはんを あげて そだてよう</small></div></div>';
   }
   (R.ults||[]).forEach(pid=>{ h+='<div class="rsjoin ult"><div class="jsvg">'+partnerSVG(pid,8,80,(S.partners[pid]||{}).wear)+'</div><div><b>究極進化！</b><br>'+pName(pid)+'が アルティメットに なった！</div></div>'; });
   (R.msgs||[]).forEach(m=>{ h+='<div class="rsnote">'+m+'</div>'; });
   h+='<div class="rsbtns">';
   if(R.nightNow) h+='<button class="nextbtn show gobtn" onclick="goBase()">🏡 拠点を 守りにいく</button>';
-  if(!R.nightEnd && !R.nightNow) h+='<button class="nextbtn show" onclick="openEntry(\''+R.ch.id+'\')">もう一度 あそぶ</button>';
+  if(R.castle && !R.nightNow) h+='<button class="nextbtn show" onclick="openCastle(\''+R.castle+'\')">もう一度 いどむ</button>';
+  else if(!R.nightEnd && !R.nightNow) h+='<button class="nextbtn show" onclick="openEntry(\''+R.ch.id+'\')">もう一度 あそぶ</button>';
   if(R.joined) h+='<button class="nextbtn show purple" onclick="goPet(\''+R.joined+'\')">なかまを 見にいく 🥚</button>';
   if(R.nightEnd) h+='<button class="nextbtn show" onclick="goBase()">🏡 拠点へ</button>';
   h+='<button class="nextbtn show" onclick="goMap()">マップへ もどる</button></div>';
@@ -3631,6 +4636,7 @@ function showResult(R){
   show('scrResult'); navShow(true);
   if(R.joined){ playJoin(); confettiRain(30); }
   else if(R.nightEnd){ confettiRain(22); }
+  else if(R.castle) confettiRain(36);
   else if(R.stars>=2) confettiRain(R.stars===3?28:16);
   (R.ults||[]).forEach(()=>{ playUltimate(); confettiRain(40); });
   if(R.msgs&&R.msgs.length) setTimeout(()=>toast(R.msgs[0]),900);
@@ -3644,7 +4650,7 @@ function playJoin(){ if(!S.snd) return; const c=ac(); if(!c) return; const t=c.c
 
 
 /* ================= はじめる ================= */
-const APP_VER='v7.1・全'+playableChapters().length+'章';
+const APP_VER='v7.2・全'+playableChapters().length+'章';
 load(); syncSndBtn();
 window.addEventListener('beforeunload', function(e){
   if((S.xp||0) > 0 && backupBehind() >= 30){ e.preventDefault(); e.returnValue='ひきつぎコードのバックアップを作りましたか？'; return e.returnValue; }
